@@ -1,6 +1,7 @@
-"""Build every meter group's allowed weight patterns (1 = short, 2 = long) from config.py."""
+"""Meter groups and their allowed weight patterns (1 = short, 2 = long), and the matcher."""
 import sys
 from collections import defaultdict
+from collections.abc import Sequence
 from dataclasses import dataclass
 from itertools import combinations, product
 from pathlib import Path
@@ -10,6 +11,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from config import (  # noqa: E402
     ALL_BOUNDARIES, METER_CATALOGUE, METER_GROUPS, RUKN_WEIGHTS, TARGET_METERS,
 )
+from scanner.syllabify import LONG, SHORT, Syllable  # noqa: E402
+
+PATTERN_END = "end"  # trie key marking that a full pattern ends at this node
 
 # Patterns from CLAUDE.md; each must be among its target group's variants.
 EXPECTED_TARGET_PATTERNS = {
@@ -133,6 +137,91 @@ def target_groups(groups: list[MeterGroup]) -> dict[str, MeterGroup]:
     """Map the project's target ids (M1–M5) to the groups holding their forms."""
     by_member = {(m.bahr, m.form): g for g in groups for m in g.members}
     return {target: by_member[key] for target, key in TARGET_METERS.items()}
+
+
+class MeterMatcher:
+    """Find which meter groups a scanned misra fits, and how close it is to a group."""
+
+    def __init__(self, groups: list[MeterGroup]):
+        """Index every allowed pattern in a trie of weight digits for fast exact matching."""
+        self.groups = {g.id: g for g in groups}
+        self.trie: dict = {}
+        for g in groups:
+            for pattern in g.variants:
+                node = self.trie
+                for digit in pattern:
+                    node = node.setdefault(int(digit), {})
+                node.setdefault(PATTERN_END, set()).add(g.id)
+
+    def matches(self, syllables: Sequence[Syllable]) -> set[str]:
+        """Ids of every group with an allowed pattern this misra can be read as."""
+        found: set[str] = set()
+        seen: set[tuple[int, int]] = set()
+
+        def walk(i: int, node: dict) -> None:
+            if (i, id(node)) in seen:
+                return
+            seen.add((i, id(node)))
+            remaining = len(syllables) - i
+            if remaining == 0:
+                found.update(node.get(PATTERN_END, ()))
+                return
+            s = syllables[i]
+            if remaining == 1 and SHORT in possible_weights(s):
+                # Note 9: one extra final consonant after the last foot is always allowed.
+                found.update(node.get(PATTERN_END, ()))
+            if s.optional:
+                walk(i + 1, node)
+            for weight in possible_weights(s):
+                if weight in node:
+                    walk(i + 1, node[weight])
+
+        walk(0, self.trie)
+        return found
+
+    def similarity(self, syllables: Sequence[Syllable], group_id: str) -> float:
+        """1 − normalised edit distance to the group's closest pattern (1.0 = exact fit)."""
+        best = 0.0
+        for pattern in self.groups[group_id].variants:
+            weights = [int(d) for d in pattern]
+            best = max(best, 1 - edit_distance(syllables, weights) / len(weights))
+        return max(best, 0.0)
+
+
+def possible_weights(s: Syllable) -> tuple[int, ...]:
+    """Weights a syllable may take in a meter: both if flexible, else its own."""
+    return (SHORT, LONG) if s.flexible else (s.weight,)
+
+
+def edit_distance(syllables: Sequence[Syllable], pattern: list[int]) -> int:
+    """Fewest insertions, deletions and substitutions to fit the pattern.
+
+    Flexible syllables match either weight and optional syllables may be dropped for
+    free; one extra final short syllable is also free (note 9), so an exact fit is 0.
+    """
+    n, m = len(syllables), len(pattern)
+    # dist[i][j]: cost of fitting the first i syllables to the first j pattern weights.
+    dist = [[0] * (m + 1) for _ in range(n + 1)]
+    for j in range(1, m + 1):
+        dist[0][j] = j
+    for i in range(1, n + 1):
+        s = syllables[i - 1]
+        drop_cost = 0 if s.optional else 1
+        dist[i][0] = dist[i - 1][0] + drop_cost
+        for j in range(1, m + 1):
+            fits = pattern[j - 1] in possible_weights(s)
+            dist[i][j] = min(dist[i - 1][j - 1] + (0 if fits else 1),
+                             dist[i - 1][j] + drop_cost,
+                             dist[i][j - 1] + 1)
+    best = dist[n][m]
+    if n and SHORT in possible_weights(syllables[-1]):
+        best = min(best, dist[n - 1][m])
+    return best
+
+
+def load_matcher() -> MeterMatcher:
+    """Matcher over every group in the catalogue."""
+    return MeterMatcher(load_groups(load_meters()))
 
 
 def main() -> None:

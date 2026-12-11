@@ -1,9 +1,10 @@
 """Test scanners on aruuz.com's curated, meter-labelled poems.
 
-Two scanners are scored against each poem's labelled meter:
-  - ours: needs the transliteration, so only misras also found in our dataset are scored;
-  - Aruuz Nigar (offline port of aruuz.com): reads the Urdu directly. It shares aruuz.com's
-    rules, so its score is a consistency check, not an independent one.
+Scanners scored against each poem's labelled meter (judged by our own meter groups):
+  - dataset:  our scanner on the misra's Rekhta transliteration (only misras also in our data)
+  - lexicon:  our scanner on a transliteration built by the Urdu → transliteration dictionary
+  - nigar:    Aruuz Nigar, the offline port of aruuz.com's engine, reading the Urdu
+  - combined: lexicon where it covers the misra, Aruuz Nigar otherwise
 """
 import json
 import re
@@ -14,14 +15,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scanner.aruuz_api import codes_to_syllables  # noqa: E402
+from scanner.lexicon import load_transliterator  # noqa: E402
 from scanner.meters import afail_to_feet, load_groups, load_meters, MeterMatcher  # noqa: E402
 from scanner.syllabify import scan_misra  # noqa: E402
 
 SELECTION_PATH = Path("data/processed/aruuz_selection.jsonl")
 DATASET_PATH = Path("data/processed/ghazals_rq.jsonl")
-OUT_PATH = Path("results/scanner_on_aruuz_selection.json")
+NIGAR_CACHE_PATH = Path("data/processed/aruuz_nigar_cache.json")   # Aruuz Nigar is slow
+ROWS_PATH = Path("data/processed/aruuz_selection_scores.jsonl")    # per misra, with text
+OUT_PATH = Path("results/scanner_on_aruuz_selection.json")          # numbers only
 EXCLUDED_TYPES = {"آزاد نظم", "رباعی"}  # free verse has no meter; rubai uses its own 24 meters
 POEM_SHARE = 0.8                         # same ghazal-level vote as BEHR_MIN_SHARE
+SCANNERS = ("dataset", "lexicon", "nigar", "combined")
 
 INVISIBLE = {"‌", "‍", "‎", "‏"}
 SAME_LETTER = str.maketrans({"ي": "ی", "ى": "ی", "ك": "ک", "ه": "ہ", "ۂ": "ہ", "ۀ": "ہ", "ة": "ہ"})
@@ -56,76 +61,103 @@ def expected_groups(afail: str, groups) -> set[str] | None:
     return {g.id for g in groups if pattern in g.variants}
 
 
-def aruuz_nigar_groups(matcher: MeterMatcher, misra: str) -> set[str]:
-    """Groups that any of Aruuz Nigar's readings of the misra fit."""
-    from aruuz.models import Lines
-    from aruuz.scansion import Scansion
-    scanner = Scansion()
-    scanner.add_line(Lines(misra))
-    found: set[str] = set()
-    for result in scanner.scan_lines():
-        found |= matcher.matches(codes_to_syllables(result.word_taqti))
-    return found
+class NigarScanner:
+    """Aruuz Nigar readings, cached on disk by misra text."""
+
+    def __init__(self, matcher: MeterMatcher):
+        """Load earlier results so only new misras are scanned."""
+        self.matcher = matcher
+        self.cache = (json.loads(NIGAR_CACHE_PATH.read_text(encoding="utf-8"))
+                      if NIGAR_CACHE_PATH.exists() else {})
+
+    def groups(self, misra: str) -> set[str]:
+        """Groups that any of Aruuz Nigar's readings of the misra fit."""
+        if misra not in self.cache:
+            from aruuz.models import Lines
+            from aruuz.scansion import Scansion
+            scanner = Scansion()
+            scanner.add_line(Lines(misra))
+            found: set[str] = set()
+            for result in scanner.scan_lines():
+                found |= self.matcher.matches(codes_to_syllables(result.word_taqti))
+            self.cache[misra] = sorted(found)
+        return set(self.cache[misra])
+
+    def save(self) -> None:
+        """Write the cache back."""
+        NIGAR_CACHE_PATH.write_text(json.dumps(self.cache, ensure_ascii=False), encoding="utf-8")
+
+
+def our_groups(matcher: MeterMatcher, en: str | None) -> set[str] | None:
+    """Groups our scanner finds for a transliteration; None if there is none to scan."""
+    syllables = scan_misra(en) if en else None
+    return None if syllables is None else matcher.matches(syllables)
 
 
 def main() -> None:
-    """Score both scanners per misra and per poem; write results and print a summary."""
+    """Score every scanner per misra and per poem; write rows and a numbers-only summary."""
     groups = load_groups(load_meters())
     matcher = MeterMatcher(groups)
-    transliteration = dataset_transliterations()
+    dataset_en = dataset_transliterations()
+    transliterator = load_transliterator()
+    nigar = NigarScanner(matcher)
     stats: Counter = Counter()
     per_meter: dict[str, Counter] = defaultdict(Counter)
-    rows = []
 
     poems = [json.loads(line) for line in SELECTION_PATH.open(encoding="utf-8")]
-    for n, poem in enumerate(poems, 1):
-        stats["poems"] += 1
-        if poem["type"] in EXCLUDED_TYPES:
-            stats[f"skip_type:{poem['type']}"] += 1
-            continue
-        expected = expected_groups(poem["afail"], groups)
-        if expected is None:
-            stats["skip_named_meter"] += 1
-            continue
-        if not expected:
-            stats["skip_meter_not_in_catalogue"] += 1
-            continue
-        stats["poems_scored"] += 1
-        votes = {"ours": [], "nigar": []}
-        for misra in poem["misras"]:
-            row = {"poem": poem["id"], "afail": poem["afail"], "misra": misra}
-            en = transliteration.get(normalize_urdu(misra))
-            if en is not None and (syllables := scan_misra(en)) is not None:
-                row["ours"] = bool(matcher.matches(syllables) & expected)
-                votes["ours"].append(row["ours"])
-            row["nigar"] = bool(aruuz_nigar_groups(matcher, misra) & expected)
-            votes["nigar"].append(row["nigar"])
-            for scanner in ("ours", "nigar"):
-                if scanner in row:
+    with ROWS_PATH.open("w", encoding="utf-8") as rows_out:
+        for n, poem in enumerate(poems, 1):
+            stats["poems"] += 1
+            if poem["type"] in EXCLUDED_TYPES:
+                stats[f"skip_type:{poem['type']}"] += 1
+                continue
+            expected = expected_groups(poem["afail"], groups)
+            if expected is None or not expected:
+                stats["skip_named_meter" if expected is None else "skip_not_in_catalogue"] += 1
+                continue
+            stats["poems_scored"] += 1
+            votes: dict[str, list[bool]] = defaultdict(list)
+            for misra in poem["misras"]:
+                lexicon_en, unknown = transliterator.transliterate(misra)
+                found = {"dataset": our_groups(matcher, dataset_en.get(normalize_urdu(misra))),
+                         "lexicon": our_groups(matcher, lexicon_en),
+                         "nigar": nigar.groups(misra)}
+                found["combined"] = found["lexicon"] if found["lexicon"] is not None else found["nigar"]
+                row = {"poem": poem["id"], "afail": poem["afail"], "misra": misra,
+                       "lexicon_en": lexicon_en, "unknown_words": unknown}
+                for scanner in SCANNERS:
+                    if found[scanner] is None:
+                        continue
+                    hit = bool(found[scanner] & expected)
+                    row[scanner] = hit
+                    votes[scanner].append(hit)
                     stats[f"{scanner}:misras"] += 1
-                    stats[f"{scanner}:correct"] += row[scanner]
+                    stats[f"{scanner}:correct"] += hit
                     per_meter[poem["afail"]][f"{scanner}:misras"] += 1
-                    per_meter[poem["afail"]][f"{scanner}:correct"] += row[scanner]
-            rows.append(row)
-        for scanner, hits in votes.items():
-            if hits:
+                    per_meter[poem["afail"]][f"{scanner}:correct"] += hit
+                stats["misras_scored"] += 1
+                rows_out.write(json.dumps(row, ensure_ascii=False) + "\n")
+            for scanner, hits in votes.items():
                 stats[f"{scanner}:poems"] += 1
                 stats[f"{scanner}:poems_correct"] += sum(hits) / len(hits) >= POEM_SHARE
-        if n % 50 == 0:
-            print(f"  {n}/{len(poems)} poems", flush=True)
+            if n % 100 == 0:
+                print(f"  {n}/{len(poems)} poems", flush=True)
+                nigar.save()
+    nigar.save()
 
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PATH.write_text(json.dumps({"stats": stats, "per_meter": per_meter, "rows": rows},
-                                   ensure_ascii=False, indent=1), encoding="utf-8")
+    OUT_PATH.write_text(json.dumps({"stats": stats, "per_meter": per_meter}, ensure_ascii=False,
+                                   indent=1), encoding="utf-8")
     print({k: v for k, v in sorted(stats.items()) if ":" not in k or k.startswith("skip")})
-    for scanner, label in (("ours", "our scanner (dataset matches only)"),
-                           ("nigar", "Aruuz Nigar (all misras)")):
-        m, c = stats[f"{scanner}:misras"], stats[f"{scanner}:correct"]
-        p, pc = stats[f"{scanner}:poems"], stats[f"{scanner}:poems_correct"]
+    total = stats["misras_scored"]
+    print(f"{'scanner':10s} {'covered':>16s} {'misras correct':>22s} {'poems correct':>20s}")
+    for s in SCANNERS:
+        m, c = stats[f"{s}:misras"], stats[f"{s}:correct"]
+        p, pc = stats[f"{s}:poems"], stats[f"{s}:poems_correct"]
         if m:
-            print(f"{label}: misras {c}/{m} = {c / m:.1%}   poems (>= {POEM_SHARE:.0%} of misras) "
-                  f"{pc}/{p} = {pc / p:.1%}")
-    print(f"wrote {OUT_PATH}")
+            print(f"{s:10s} {m:6d} ({m / total:5.1%}) {c:7d}/{m:<6d} = {c / m:5.1%} "
+                  f"{pc:5d}/{p:<4d} = {pc / p:5.1%}")
+    print(f"wrote {OUT_PATH} (numbers) and {ROWS_PATH} (per misra)")
 
 
 if __name__ == "__main__":

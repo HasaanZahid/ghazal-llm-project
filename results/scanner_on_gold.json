@@ -1,0 +1,55 @@
+{
+ "stats": {
+  "spot_checked": 20,
+  "spot_check_overturned": 1,
+  "scored": 200,
+  "decoy_judged_in_meter": 1,
+  "ours_en:correct": 191,
+  "ours_ur:correct": 192,
+  "ours_plain:correct": 183,
+  "aruuz:correct": 192
+ },
+ "accuracy": {
+  "ours_en": 0.955,
+  "ours_ur": 0.96,
+  "ours_plain": 0.915,
+  "aruuz": 0.96
+ },
+ "per_target": {
+  "M4": {
+   "ours_en:correct": 39,
+   "ours_ur:correct": 40,
+   "ours_plain:correct": 40,
+   "aruuz:correct": 38,
+   "n": 40
+  },
+  "M3": {
+   "ours_en:correct": 39,
+   "ours_ur:correct": 39,
+   "ours_plain:correct": 39,
+   "aruuz:correct": 39,
+   "n": 40
+  },
+  "M1": {
+   "ours_en:correct": 38,
+   "ours_ur:correct": 39,
+   "ours_plain:correct": 35,
+   "aruuz:correct": 39,
+   "n": 40
+  },
+  "M2": {
+   "ours_en:correct": 38,
+   "ours_ur:correct": 38,
+   "ours_plain:correct": 35,
+   "aruuz:correct": 38,
+   "n": 40
+  },
+  "M5": {
+   "ours_en:correct": 37,
+   "ours_ur:correct": 36,
+   "ours_plain:correct": 34,
+   "aruuz:correct": 38,
+   "n": 40
+  }
+ }
+}

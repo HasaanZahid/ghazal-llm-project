@@ -8,6 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from config import BEHR_MIN_SHARE  # noqa: E402
 from scanner.meters import MeterGroup, load_groups, load_meters, MeterMatcher  # noqa: E402
+from scanner.izafat import add_izafat  # noqa: E402
 from scanner.syllabify import scan_misra  # noqa: E402
 
 IN_PATH = Path("data/processed/ghazals_rq.jsonl")
@@ -29,7 +30,8 @@ DECOY_GHAZAL_SHARE = 1.0    # decoys come only from ghazals where every misra fi
 
 def ghazal_majority(misra_matches: list[set[str]]) -> tuple[str | None, float]:
     """The group most misras of a ghazal fit, and the share of misras that fit it."""
-    counts = Counter(g for found in misra_matches for g in found)
+    # Sorted, because set order changes between runs and would break ties differently.
+    counts = Counter(g for found in misra_matches for g in sorted(found))
     if not counts:
         return None, 0.0
     group, n = counts.most_common(1)[0]
@@ -50,8 +52,11 @@ def scan_ghazals(matcher: MeterMatcher) -> list[dict]:
                     syllables = scan_misra(sher_en[k])
                     if syllables is None:
                         continue
-                    misras.append({"ur": sher_ur[k], "en": sher_en[k], "other_ur": sher_ur[1 - k],
-                                   "matches": matcher.matches(syllables)})
+                    # Izafat is spoken but usually not written; show it so the misra reads right.
+                    ur, izafat = add_izafat(sher_ur[k], sher_en[k])
+                    other_ur, _ = add_izafat(sher_ur[1 - k], sher_en[1 - k])
+                    misras.append({"ur": ur, "en": sher_en[k], "other_ur": other_ur,
+                                   "izafat": izafat, "matches": matcher.matches(syllables)})
             if not misras:
                 continue
             group, share = ghazal_majority([m["matches"] for m in misras])
@@ -114,7 +119,7 @@ def main() -> None:
                       "proposed": describe(groups[gid])})
         key[item_id] = {"kind": kind, "shown_group": gid, "ghazal_group": g["group"],
                         "ghazal_share": round(g["share"], 3), "scanner_matches": sorted(m["matches"]),
-                        "ghazal_id": g["id"], "poet": g["poet"]}
+                        "ghazal_id": g["id"], "poet": g["poet"], "izafat": m["izafat"]}
 
     GOLD_DIR.mkdir(parents=True, exist_ok=True)
     ITEMS_PATH.write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding="utf-8")

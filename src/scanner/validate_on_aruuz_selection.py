@@ -4,7 +4,10 @@ Scanners scored against each poem's labelled meter (judged by our own meter grou
   - dataset:  our scanner on the misra's Rekhta transliteration (only misras also in our data)
   - lexicon:  our scanner on a transliteration built by the Urdu → transliteration dictionary
   - nigar:    Aruuz Nigar, the offline port of aruuz.com's engine, reading the Urdu
-  - combined: lexicon where it covers the misra, Aruuz Nigar otherwise
+  - either:   the metric's rule: in meter if the lexicon's readings or Aruuz Nigar fit
+
+False pass: how often a misra fits a target meter (M1–M5) that is not its own, i.e. how
+often the scanner would wrongly accept a line written in another meter.
 """
 import json
 import re
@@ -16,7 +19,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scanner.aruuz_api import codes_to_syllables  # noqa: E402
 from scanner.lexicon import load_transliterator  # noqa: E402
-from scanner.meters import afail_to_feet, load_groups, load_meters, MeterMatcher, misra_groups  # noqa: E402
+from scanner.meters import (  # noqa: E402
+    afail_to_feet, load_groups, load_meters, MeterMatcher, misra_groups, target_groups,
+)
 
 SELECTION_PATH = Path("data/processed/aruuz_selection.jsonl")
 DATASET_PATH = Path("data/processed/ghazals_rq.jsonl")
@@ -25,7 +30,7 @@ ROWS_PATH = Path("data/processed/aruuz_selection_scores.jsonl")    # per misra, 
 OUT_PATH = Path("results/scanner_on_aruuz_selection.json")          # numbers only
 EXCLUDED_TYPES = {"آزاد نظم", "رباعی"}  # free verse has no meter; rubai uses its own 24 meters
 POEM_SHARE = 0.8                         # same ghazal-level vote as BEHR_MIN_SHARE
-SCANNERS = ("dataset", "lexicon", "nigar", "combined")
+SCANNERS = ("dataset", "lexicon", "nigar", "either")
 
 INVISIBLE = {"‌", "‍", "‎", "‏"}
 SAME_LETTER = str.maketrans({"ي": "ی", "ى": "ی", "ك": "ک", "ه": "ہ", "ۂ": "ہ", "ۀ": "ہ", "ة": "ہ"})
@@ -100,6 +105,7 @@ def main() -> None:
     dataset_en = dataset_transliterations()
     transliterator = load_transliterator()
     nigar = NigarScanner(matcher)
+    targets = {g.id for g in target_groups(groups).values()}
     stats: Counter = Counter()
     per_meter: dict[str, Counter] = defaultdict(Counter)
 
@@ -121,7 +127,7 @@ def main() -> None:
                 found = {"dataset": our_groups(matcher, dataset_en.get(normalize_urdu(misra))),
                          "lexicon": our_groups(matcher, lexicon_en),
                          "nigar": nigar.groups(misra)}
-                found["combined"] = found["lexicon"] if found["lexicon"] is not None else found["nigar"]
+                found["either"] = (found["lexicon"] or set()) | found["nigar"]
                 row = {"poem": poem["id"], "afail": poem["afail"], "misra": misra,
                        "lexicon_en": lexicon_en, "unknown_words": unknown}
                 for scanner in SCANNERS:
@@ -132,6 +138,9 @@ def main() -> None:
                     votes[scanner].append(hit)
                     stats[f"{scanner}:misras"] += 1
                     stats[f"{scanner}:correct"] += hit
+                    wrong = targets - expected
+                    stats[f"{scanner}:wrong_checks"] += len(wrong)
+                    stats[f"{scanner}:false_pass"] += len(found[scanner] & wrong)
                     per_meter[poem["afail"]][f"{scanner}:misras"] += 1
                     per_meter[poem["afail"]][f"{scanner}:correct"] += hit
                 stats["misras_scored"] += 1
@@ -149,13 +158,15 @@ def main() -> None:
                                    indent=1), encoding="utf-8")
     print({k: v for k, v in sorted(stats.items()) if ":" not in k or k.startswith("skip")})
     total = stats["misras_scored"]
-    print(f"{'scanner':10s} {'covered':>16s} {'misras correct':>22s} {'poems correct':>20s}")
+    print(f"{'scanner':10s} {'covered':>16s} {'misras correct':>22s} {'poems correct':>20s} "
+          f"{'false pass':>11s}")
     for s in SCANNERS:
         m, c = stats[f"{s}:misras"], stats[f"{s}:correct"]
         p, pc = stats[f"{s}:poems"], stats[f"{s}:poems_correct"]
         if m:
+            fp = stats[f"{s}:false_pass"] / stats[f"{s}:wrong_checks"]
             print(f"{s:10s} {m:6d} ({m / total:5.1%}) {c:7d}/{m:<6d} = {c / m:5.1%} "
-                  f"{pc:5d}/{p:<4d} = {pc / p:5.1%}")
+                  f"{pc:5d}/{p:<4d} = {pc / p:5.1%} {fp:10.2%}")
     print(f"wrote {OUT_PATH} (numbers) and {ROWS_PATH} (per misra)")
 
 

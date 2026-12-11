@@ -21,9 +21,21 @@ LEXICON_PATH = Path("data/processed/lexicon.json")
 MIN_PAIR_COUNT = 2         # an izafat pair must be seen this often before it is restored
 IZAFAT_PAIR_SHARE = 0.5    # ...and carry izafat in more than half of its uses
 
-INVISIBLE = {"‌", "‍", "‎", "‏"}
-SAME_LETTER = str.maketrans({"ي": "ی", "ى": "ی", "ك": "ک", "ه": "ہ", "ۀ": "ۂ", "ة": "ہ"})
+INVISIBLE = {"\u200b", "\u200c", "\u200d", "\u200e", "\u200f", "\ufeff"}
+SAME_LETTER = str.maketrans({"ي": "ی", "ى": "ی", "ك": "ک", "ه": "ہ", "ۀ": "ۂ", "ة": "ہ",
+                             "ۓ": "ئے"})
 CONJUNCTION_UR, CONJUNCTION_EN = "و", "o"
+IZAFAT_YE_HAMZA = "ئ"      # خوبئ: izafat after ی written as a bare hamza-ye (خوبیِ)
+
+# Fallbacks for words the dictionary lacks, tried in order of confidence.
+# Spelling variants Urdu writers use interchangeably (لکھیے/لکھئے, انھیں/انہیں, گذر/گزر).
+SPELLING_SWAPS = [("یے", "ئے"), ("ئے", "یے"), ("ھ", "ہ"), ("ہ", "ھ"), ("ذ", "ز"),
+                  ("و", "ؤ"), ("ؤ", "و"), ("ئی", "ی"), ("ی", "ئی")]
+# Inflection endings added to a known stem that ends in a consonant (پیٹ → پیٹوں).
+SUFFIXES = [("یاں", "iyāñ"), ("یوں", "iyoñ"), ("وں", "oñ"), ("یں", "eñ"), ("اں", "āñ"),
+            ("ی", "ī"), ("ے", "e"), ("ا", "ā")]
+EN_VOWELS = "aāiīuūeoñ"
+MIN_PART = 2               # both halves of a split compound must have this many letters
 
 
 def word_key(word: str) -> str:
@@ -37,6 +49,8 @@ def word_key(word: str) -> str:
 def split_izafat(word: str, lexicon: dict) -> tuple[str, bool]:
     """(dictionary key, written izafat?) for an Urdu word as it appears in a misra."""
     word = unicodedata.normalize("NFC", word).translate(SAME_LETTER)
+    if word.endswith(IZAFAT_YE_HAMZA):
+        return word_key(word[:-1] + "ی"), True
     marked = word.endswith((ZER, HE_HAMZA, HAMZA_ABOVE)) or (
         word.endswith(YE_HAMZA_BARREE) and word_key(word) not in lexicon)  # جائے is a verb
     return word_key(without_izafat(word) if marked else word), marked
@@ -80,19 +94,41 @@ class Transliterator:
         self.words = lexicon["words"]
         self.izafat_pairs = set(lexicon["izafat_pairs"])
 
+    def lookup(self, key: str) -> list[str] | None:
+        """Transliteration of a word as one or more parts; None if no fallback finds it."""
+        if key in self.words:
+            return [self.words[key]]
+        for old, new in SPELLING_SWAPS:
+            variant = key.replace(old, new)
+            if old in key and variant in self.words:
+                return [self.words[variant]]
+        for ending, en_ending in SUFFIXES:
+            stem = key[: -len(ending)]
+            stem_en = self.words.get(stem) if key.endswith(ending) else None
+            if stem_en and stem_en[-1] not in EN_VOWELS:
+                return [stem_en + en_ending]
+        # A compound or two words written without a space (بدتر، ہوکر): longest first part wins.
+        for cut in range(len(key) - MIN_PART, MIN_PART - 1, -1):
+            first, second = key[:cut], key[cut:]
+            if first in self.words and second in self.words:
+                return [self.words[first], self.words[second]]
+        return None
+
     def transliterate(self, misra: str) -> tuple[str | None, list[str]]:
-        """(transliteration, unknown words); None if any word is not in the dictionary."""
+        """(transliteration, unknown words); None if any word can't be transliterated."""
         parts = [split_izafat(w, self.words) for w in misra.split()]
         parts = [(k, izafat) for k, izafat in parts if k]
-        unknown = [k for k, _ in parts if k not in self.words]
+        found = [self.lookup(k) for k, _ in parts]
+        unknown = [k for (k, _), en in zip(parts, found) if en is None]
         if unknown:
             return None, unknown
         tokens = []
-        for i, (key, izafat) in enumerate(parts):
+        for i, ((key, izafat), en_parts) in enumerate(zip(parts, found)):
             following = parts[i + 1][0] if i + 1 < len(parts) else None
             if not izafat and following and f"{key} {following}" in self.izafat_pairs:
                 izafat = True  # spoken izafat the Urdu leaves unwritten (دل ناداں)
-            tokens.append((self.words[key], izafat and following is not None))
+            tokens += [(en, False) for en in en_parts[:-1]]
+            tokens.append((en_parts[-1], izafat and following is not None))
         return join_tokens(tokens), []
 
 

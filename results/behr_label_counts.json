@@ -1,0 +1,180 @@
+{
+ "stats": {
+  "source:en": 8455,
+  "misras_unscannable": 484,
+  "source:lexicon": 433,
+  "ghazals_no_scannable_misra": 50
+ },
+ "by_threshold": {
+  "0.7": {
+   "M1": {
+    "ghazals": 609,
+    "couplets_all": 4278,
+    "couplets_kept": 3871
+   },
+   "M2": {
+    "ghazals": 543,
+    "couplets_all": 3757,
+    "couplets_kept": 3394
+   },
+   "M3": {
+    "ghazals": 1035,
+    "couplets_all": 7521,
+    "couplets_kept": 7129
+   },
+   "M4": {
+    "ghazals": 1491,
+    "couplets_all": 10275,
+    "couplets_kept": 9491
+   },
+   "M5": {
+    "ghazals": 1399,
+    "couplets_all": 9670,
+    "couplets_kept": 8929
+   },
+   "other": {
+    "ghazals": 3400,
+    "couplets_all": 23968,
+    "couplets_kept": 21596
+   }
+  },
+  "0.8": {
+   "M1": {
+    "ghazals": 595,
+    "couplets_all": 4158,
+    "couplets_kept": 3807
+   },
+   "M2": {
+    "ghazals": 525,
+    "couplets_all": 3624,
+    "couplets_kept": 3330
+   },
+   "M3": {
+    "ghazals": 1028,
+    "couplets_all": 7468,
+    "couplets_kept": 7099
+   },
+   "M4": {
+    "ghazals": 1463,
+    "couplets_all": 10067,
+    "couplets_kept": 9371
+   },
+   "M5": {
+    "ghazals": 1375,
+    "couplets_all": 9491,
+    "couplets_kept": 8825
+   },
+   "other": {
+    "ghazals": 3265,
+    "couplets_all": 22967,
+    "couplets_kept": 21052
+   }
+  },
+  "0.9": {
+   "M1": {
+    "ghazals": 536,
+    "couplets_all": 3720,
+    "couplets_kept": 3504
+   },
+   "M2": {
+    "ghazals": 466,
+    "couplets_all": 3187,
+    "couplets_kept": 3019
+   },
+   "M3": {
+    "ghazals": 978,
+    "couplets_all": 7089,
+    "couplets_kept": 6821
+   },
+   "M4": {
+    "ghazals": 1328,
+    "couplets_all": 9128,
+    "couplets_kept": 8699
+   },
+   "M5": {
+    "ghazals": 1254,
+    "couplets_all": 8657,
+    "couplets_kept": 8229
+   },
+   "other": {
+    "ghazals": 2867,
+    "couplets_all": 20152,
+    "couplets_kept": 19058
+   }
+  },
+  "1.0": {
+   "M1": {
+    "ghazals": 347,
+    "couplets_all": 2294,
+    "couplets_kept": 2282
+   },
+   "M2": {
+    "ghazals": 314,
+    "couplets_all": 2004,
+    "couplets_kept": 1999
+   },
+   "M3": {
+    "ghazals": 735,
+    "couplets_all": 5110,
+    "couplets_kept": 5102
+   },
+   "M4": {
+    "ghazals": 943,
+    "couplets_all": 6246,
+    "couplets_kept": 6227
+   },
+   "M5": {
+    "ghazals": 894,
+    "couplets_all": 5846,
+    "couplets_kept": 5829
+   },
+   "other": {
+    "ghazals": 1923,
+    "couplets_all": 12678,
+    "couplets_kept": 12646
+   }
+  }
+ },
+ "top_other_groups": [
+  [
+   "muzari_akhrab_mahzuf",
+   1005
+  ],
+  [
+   "hazaj_akhrab_mahzuf",
+   465
+  ],
+  [
+   "hazaj_10",
+   387
+  ],
+  [
+   "ramal_11",
+   224
+  ],
+  [
+   "mutaqarib_athram_3",
+   155
+  ],
+  [
+   "mutaqarib_01",
+   104
+  ],
+  [
+   "jamil_01",
+   92
+  ],
+  [
+   "hazaj_04",
+   71
+  ],
+  [
+   "kamil_1",
+   66
+  ],
+  [
+   "mutaqarib_athram_2",
+   65
+  ]
+ ]
+}

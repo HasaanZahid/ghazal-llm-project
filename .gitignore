@@ -1,6 +1,7 @@
 .venv/
 data/raw/
 data/processed/
+data/gold/
 __pycache__/
 *.safetensors
 CLAUDE.md

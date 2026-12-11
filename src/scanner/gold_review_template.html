@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gold set review</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f6f3; --card: #ffffff; --ink: #1f2328; --muted: #6a6f76; --line: #e3e1dc;
+    --yes: #1f7a4d; --no: #b4332e; --unsure: #8a6d1c; --accent: #2f5d8a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16181b; --card: #1f2226; --ink: #e8e6e3; --muted: #9aa0a6; --line: #33373c;
+            --yes: #4cc38a; --no: #f07a74; --unsure: #e0b84f; --accent: #7fb0e0; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  h1 { font-size: 18px; margin: 0; }
+  .progress { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bar { height: 4px; background: var(--line); border-radius: 2px; margin: 10px 0 20px; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 2px; width: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 24px; }
+  .urdu { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", serif;
+          direction: rtl; text-align: center; }
+  .misra { font-size: 30px; line-height: 2.4; }
+  .other { font-size: 18px; line-height: 2.2; color: var(--muted); }
+  .label { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .translit { text-align: center; color: var(--muted); font-style: italic; margin: 4px 0 20px; }
+  .meter { border-top: 1px solid var(--line); padding-top: 16px; }
+  .meter h2 { font-size: 17px; margin: 2px 0 8px; }
+  .form { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; }
+  .form .urdu { font-size: 16px; line-height: 2; text-align: right; }
+  .question { margin: 20px 0 12px; font-weight: 600; }
+  .buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+           border-radius: 8px; padding: 10px 16px; cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .answer.yes[aria-pressed="true"] { background: var(--yes); border-color: var(--yes); color: #fff; }
+  .answer.no[aria-pressed="true"] { background: var(--no); border-color: var(--no); color: #fff; }
+  .answer.unsure[aria-pressed="true"] { background: var(--unsure); border-color: var(--unsure); color: #fff; }
+  kbd { font-size: 11px; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px;
+        margin-left: 6px; color: var(--muted); }
+  [aria-pressed="true"] kbd { color: inherit; border-color: currentColor; }
+  .note { width: 100%; margin-top: 12px; padding: 8px 10px; font: inherit; color: var(--ink);
+          background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+  nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .help { color: var(--muted); font-size: 13px; margin-top: 20px; }
+  .saved { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Gold set: is this misra in the proposed meter?</h1>
+    <span class="progress" id="progress"></span>
+  </header>
+  <div class="bar"><div id="bar"></div></div>
+
+  <section class="card" aria-live="polite">
+    <div class="label">Item <span id="item-id"></span></div>
+    <div class="urdu misra" id="misra"></div>
+    <div class="translit" id="translit"></div>
+    <div class="label">Other line of the couplet</div>
+    <div class="urdu other" id="other"></div>
+    <div class="meter">
+      <div class="label">Proposed meter</div>
+      <h2 id="bahr"></h2>
+      <div id="forms"></div>
+    </div>
+    <div class="question">Does this misra scan in this meter (any of its forms)?</div>
+    <div class="buttons" role="group" aria-label="Answer">
+      <button class="answer yes" data-answer="yes" aria-pressed="false">✓ Correct<kbd>1</kbd></button>
+      <button class="answer no" data-answer="no" aria-pressed="false">✗ Wrong<kbd>2</kbd></button>
+      <button class="answer unsure" data-answer="unsure" aria-pressed="false">? Unsure<kbd>3</kbd></button>
+    </div>
+    <input class="note" id="note" type="text"
+           placeholder="Optional note, e.g. the real meter if it is wrong" aria-label="Note">
+  </section>
+
+  <nav>
+    <div>
+      <button id="prev">← Previous</button>
+      <button id="next">Next →</button>
+      <button id="jump">First unanswered</button>
+    </div>
+    <div>
+      <button id="download">Download answers</button>
+    </div>
+  </nav>
+  <div class="saved" id="saved"></div>
+  <p class="help">Keys: <kbd>1</kbd> correct, <kbd>2</kbd> wrong, <kbd>3</kbd> unsure,
+    <kbd>←</kbd>/<kbd>→</kbd> move. Answers are kept in this browser as you go; use
+    <b>Download answers</b> and save the file as <code>data/gold/gold_answers.json</code>.
+    Judge each misra yourself: some proposals are deliberately wrong.</p>
+</main>
+
+<script>
+const ITEMS = __ITEMS_JSON__;
+const STORE = "ghazal_gold_answers_v1";
+const answers = JSON.parse(localStorage.getItem(STORE) || "{}");
+let index = 0;
+
+const $ = (id) => document.getElementById(id);
+
+function save() {
+  localStorage.setItem(STORE, JSON.stringify(answers));
+  $("saved").textContent = `Saved in this browser at ${new Date().toLocaleTimeString()}`;
+}
+
+function render() {
+  const item = ITEMS[index];
+  const done = ITEMS.filter((it) => answers[it.id]?.answer).length;
+  $("progress").textContent = `${index + 1} / ${ITEMS.length} · ${done} answered`;
+  $("bar").style.width = `${(100 * done) / ITEMS.length}%`;
+  $("item-id").textContent = item.id;
+  $("misra").textContent = item.ur;
+  $("translit").textContent = item.en;
+  $("other").textContent = item.other_ur;
+  $("bahr").textContent = item.proposed.bahr;
+  $("forms").replaceChildren(...item.proposed.forms.map((f) => {
+    const row = document.createElement("div");
+    row.className = "form";
+    const form = document.createElement("span");
+    form.className = "urdu";
+    form.textContent = f.form;
+    const afail = document.createElement("span");
+    afail.className = "urdu";
+    afail.textContent = f.afail;
+    row.append(afail, form);
+    return row;
+  }));
+  const current = answers[item.id] || {};
+  document.querySelectorAll(".answer").forEach((b) =>
+    b.setAttribute("aria-pressed", String(b.dataset.answer === current.answer)));
+  $("note").value = current.note || "";
+}
+
+function answer(value) {
+  const item = ITEMS[index];
+  answers[item.id] = { ...(answers[item.id] || {}), answer: value };
+  save();
+  render();
+  if (index < ITEMS.length - 1) setTimeout(() => { index += 1; render(); }, 180);
+}
+
+function move(step) {
+  index = Math.min(ITEMS.length - 1, Math.max(0, index + step));
+  render();
+}
+
+document.querySelectorAll(".answer").forEach((b) =>
+  b.addEventListener("click", () => answer(b.dataset.answer)));
+$("prev").addEventListener("click", () => move(-1));
+$("next").addEventListener("click", () => move(1));
+$("jump").addEventListener("click", () => {
+  const i = ITEMS.findIndex((it) => !answers[it.id]?.answer);
+  if (i >= 0) { index = i; render(); }
+});
+$("note").addEventListener("input", (e) => {
+  const item = ITEMS[index];
+  answers[item.id] = { ...(answers[item.id] || {}), note: e.target.value };
+  save();
+});
+$("download").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ saved_at: new Date().toISOString(), answers }, null, 1)],
+                        { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "gold_answers.json";
+  link.click();
+  URL.revokeObjectURL(link.href);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") return;  // typing a note must not trigger shortcuts
+  if (e.key === "1") answer("yes");
+  else if (e.key === "2") answer("no");
+  else if (e.key === "3") answer("unsure");
+  else if (e.key === "ArrowRight") move(1);
+  else if (e.key === "ArrowLeft") move(-1);
+});
+
+const firstOpen = ITEMS.findIndex((it) => !answers[it.id]?.answer);
+index = firstOpen >= 0 ? firstOpen : 0;
+render();
+</script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 """Split transliterated (`en`) Urdu words into syllables and give each a weight: 1 short, 2 long."""
+import itertools
 import re
 from dataclasses import dataclass
 
@@ -10,7 +11,7 @@ SHORT_VOWELS = ("a", "i", "u")
 VOWELS = LONG_VOWELS + SHORT_VOWELS
 
 # Consonants that take a following "h" as aspiration (one letter in Urdu: بھ، کھ، ش، خ ...).
-ASPIRABLE = set("bpcdgjkstzḍḳ")
+ASPIRABLE = set("bpcdgjkstzḍḳġ")
 # m/n + h is a single aspirated letter only in these pronoun stems (tumheñ, unheñ),
 # not in words like tanhā where n and h are separate letters.
 ASPIRATED_NASAL_STEM = re.compile(r"^(tum|un|in|jin|kin)h")
@@ -23,6 +24,29 @@ STRIP_CHARS = "'‘’“”\"!?,;:*="  # pen-name quotes and punctuation around
 VOWEL_LETTERS = "aāiīuūeoēō"
 # Words whose final consonant beat poets may drop: "aur" scans as 21 or as 2.
 DROPPABLE_FINAL = {"aur"}
+# Vowels a following ain shortens: Rekhta writes اِع، بَع، مُع، ماع as e' / baa' / mo' / mā'.
+SHORT_BEFORE_AIN = ("e", "o", "aa", "ā")
+# Rekhta writes zer/pesh before ہ as e/o (ehsās, mohabbat, chehra): the vowel is short.
+# Not in the be- prefix before a vowel (be-had) or in koh/deh, where the vowel is long.
+LONG_BEFORE_H = re.compile(r"^(beh[aāiīuū]|(koh|deh)(e|o)?$)")
+# Short vowel + ñ: in rañg/jañg the n is pronounced, in hañs/añdherā it is only nasal
+# colour. The spelling can't tell them apart, so both readings are tried.
+SHORT_NASAL = re.compile(r"(?<![aāiīuūeoēō])([aiu])ñ")
+# Rekhta spells dunyā/daryā/faryād as duniyā/dariyā/fariyād; poets use both forms.
+# Only after an earlier vowel, so liye/kiyā/diyā keep their i.
+INSERTED_I = re.compile(r"([aāiīuūeoēō][^aāiīuūeoēō.'\-]+)iy(?=[aāiīuūeoēō])")
+# Words poets also pronounce another way, found by the dataset self-check
+# (self_check.py): each fails its ghazal's meter in most misras when read only as written.
+PRONUNCIATION_VARIANTS = [
+    (re.compile(r"^koī$"), "kuī"),                  # ko-ī 22 or ku-ī 12
+    (re.compile(r"^tarah$"), "tarh"),               # ta-rah 12 or tarh 21
+    (re.compile(r"^pahuñch"), "pahch"),             # pahuñchā = pah-chā
+    (re.compile(r"^sambh"), "sabh"),                # sambhal = sa-bhal
+    (re.compile(r"^rakh(ā|e|ī)$"), r"rakkh\1"),     # Delhi rakkhā
+    (re.compile(r"^chārāgar"), "chāragar"),         # چارہ گر: the he is a short a
+    (re.compile(r"^yūñhī$"), "yuhī"),               # yūñ-hī or yu-hī
+]
+MAX_READINGS = 64  # cap on alternative readings per misra
 
 
 @dataclass
@@ -40,6 +64,7 @@ class Phone:
     text: str
     is_vowel: bool
     is_long: bool = False
+    hamza: bool = False  # vowel after a hamza (jā.egā, qaa.em): short, flexible when open
 
 
 def clean_word(word: str) -> str:
@@ -54,8 +79,13 @@ def is_scannable(word: str) -> bool:
 
 def to_phones(word: str) -> list[Phone]:
     """Turn a cleaned word into a list of vowel and consonant phones."""
-    # "a.a" before a consonant writes ain (ma.alūm = ma'lūm), so it closes the syllable.
-    word = re.sub(r"a\.a(?=[^aāiīuūeoēō.]|$)", "a" + AIN, word)
+    # "a.a" / "e.a" / "o'a" before a single consonant write ain (ma.alūm = ma'lūm,
+    # e.atibār = e'tibār), so the ain closes the syllable. Before a doubled consonant
+    # (ta.alluq = ta-'al-luq) the ain opens the next syllable instead.
+    word = re.sub(r"([aeo])[.']a(?=([^aāiīuūeoēō.'])(?!\2)|$)", r"\1" + AIN, word)
+    # "." between a consonant and a vowel is ain/hamza starting the next syllable (sham.a).
+    word = re.sub(r"(?<=[^aāiīuūeoēō.'\-])\.(?=[aāiīuūeoēō])", AIN, word)
+    short_before_h = not LONG_BEFORE_H.match(word)
     aspirated_nasal = ASPIRATED_NASAL_STEM.match(word)
     phones: list[Phone] = []
     i = 0
@@ -66,14 +96,18 @@ def to_phones(word: str) -> list[Phone]:
             continue
         vowel = next((v for v in VOWELS if word.startswith(v, i)), None)
         if vowel:
-            phones.append(Phone(vowel, True, vowel in LONG_VOWELS))
+            is_long = vowel in LONG_VOWELS
+            after_hamza = i > 0 and word[i - 1] == SEPARATOR and bool(phones) and phones[-1].is_vowel
+            hamza = after_hamza and vowel in IZAFAT
+            if hamza or (vowel in IZAFAT and short_before_h and word.startswith("h", i + 1)):
+                is_long = False
+            phones.append(Phone(vowel, True, is_long, hamza))
             i += len(vowel)
             continue
-        if ch == NASAL and phones and phones[-1].is_vowel and phones[-1].is_long:
+        if ch == NASAL and phones and phones[-1].is_vowel and (phones[-1].is_long or phones[-1].hamza):
             i += 1  # nasalises the long vowel before it, adds no weight
             continue
-        if ch == AIN and phones and phones[-1].text in ("e", "aa"):
-            # Rekhta writes اِع / بَع as e' / baa': the vowel is really short, closed by ain.
+        if ch == AIN and phones and phones[-1].text in SHORT_BEFORE_AIN:
             phones[-1] = Phone(phones[-1].text, True, False)
         next_is_h = word.startswith("h", i + 1)
         joins_h = ch in ASPIRABLE or (aspirated_nasal and i == aspirated_nasal.end() - 2)
@@ -104,7 +138,7 @@ def phones_to_syllables(phones: list[Phone]) -> list[Syllable]:
         vowel = phones[v]
         text = "".join(p.text for p in phones[start:end])
         weight = LONG if (vowel.is_long or codas) else SHORT
-        syllables.append(Syllable(text, weight))
+        syllables.append(Syllable(text, weight, flexible=vowel.hamza and not codas))
         # An extra closing consonant (kaam = kā + m, dard = dar + d) counts as one more short.
         # A third consonant (dost) is not pronounced as a separate beat.
         if (vowel.is_long and codas) or len(codas) >= 2:
@@ -148,10 +182,19 @@ def join_izafat(word: str) -> list[str]:
     return joined
 
 
-def scan_misra(misra: str) -> list[Syllable] | None:
-    """Syllables of a whole misra, or None if a word can't be scanned."""
-    syllables: list[Syllable] = []
-    previous: list[Syllable] = []
+def word_readings(word: str) -> list[str]:
+    """The word as written, plus the spellings it may also be pronounced as (hañs → has)."""
+    readings = [word]
+    for pattern, replacement in PRONUNCIATION_VARIANTS:
+        readings += [pattern.sub(replacement, r) for r in readings if pattern.search(r)]
+    for pattern, replacement in ((SHORT_NASAL, r"\1"), (INSERTED_I, r"\1y")):
+        readings += [pattern.sub(replacement, r) for r in readings]
+    return list(dict.fromkeys(readings))
+
+
+def misra_words(misra: str) -> list[str] | None:
+    """Cleaned words of a misra with izafat joined; None if a word can't be scanned."""
+    words = []
     for raw in misra.split():
         for word in join_izafat(clean_word(raw)):
             word = clean_word(word)
@@ -159,11 +202,35 @@ def scan_misra(misra: str) -> list[Syllable] | None:
                 continue
             if not is_scannable(word):
                 return None
-            current = syllabify_word(word)
-            apply_alif_wasl(previous, current)
-            syllables.extend(current)
-            previous = current
+            words.append(word)
+    return words
+
+
+def scan_words(words: list[str]) -> list[Syllable]:
+    """Syllables of a sequence of cleaned words, joining them across alif wasl."""
+    syllables: list[Syllable] = []
+    previous: list[Syllable] = []
+    for word in words:
+        current = syllabify_word(word)
+        apply_alif_wasl(previous, current)
+        syllables.extend(current)
+        previous = current
     return syllables
+
+
+def scan_misra(misra: str) -> list[Syllable] | None:
+    """Syllables of a whole misra as written, or None if a word can't be scanned."""
+    words = misra_words(misra)
+    return None if words is None else scan_words(words)
+
+
+def scan_readings(misra: str) -> list[list[Syllable]] | None:
+    """Every reading of a misra (as written first), or None if a word can't be scanned."""
+    words = misra_words(misra)
+    if words is None:
+        return None
+    choices = itertools.product(*(word_readings(w) for w in words))
+    return [scan_words(list(c)) for c in itertools.islice(choices, MAX_READINGS)]
 
 
 def weight_pattern(syllables: list[Syllable]) -> str:

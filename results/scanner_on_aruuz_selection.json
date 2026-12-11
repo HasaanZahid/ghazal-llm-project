@@ -4,70 +4,70 @@
   "skip_type:رباعی": 28,
   "poems_scored": 396,
   "lexicon:misras": 1760,
-  "lexicon:correct": 1322,
+  "lexicon:correct": 1572,
   "nigar:misras": 2155,
   "nigar:correct": 1664,
   "combined:misras": 2155,
-  "combined:correct": 1582,
+  "combined:correct": 1832,
   "misras_scored": 2155,
   "lexicon:poems": 385,
-  "lexicon:poems_correct": 204,
+  "lexicon:poems_correct": 310,
   "nigar:poems": 396,
   "nigar:poems_correct": 233,
   "combined:poems": 396,
-  "combined:poems_correct": 197,
+  "combined:poems_correct": 291,
   "skip_named_meter": 15,
   "skip_type:آزاد نظم": 11,
   "skip_not_in_catalogue": 7,
   "dataset:misras": 46,
-  "dataset:correct": 35,
+  "dataset:correct": 43,
   "dataset:poems": 14,
-  "dataset:poems_correct": 10
+  "dataset:poems_correct": 14
  },
  "per_meter": {
   "مفاعِلن فَعِلاتن مفاعِلن فِعْلن": {
    "lexicon:misras": 177,
-   "lexicon:correct": 126,
+   "lexicon:correct": 150,
    "nigar:misras": 215,
    "nigar:correct": 173,
    "combined:misras": 215,
-   "combined:correct": 153,
+   "combined:correct": 177,
    "dataset:misras": 12,
-   "dataset:correct": 9
+   "dataset:correct": 11
   },
   "مَفاعلاتن مَفاعلاتن مَفاعلاتن مَفاعلاتن": {
    "lexicon:misras": 5,
-   "lexicon:correct": 3,
+   "lexicon:correct": 5,
    "nigar:misras": 6,
    "nigar:correct": 5,
    "combined:misras": 6,
-   "combined:correct": 3
+   "combined:correct": 5
   },
   "فاعِلاتن مفاعِلن فِعْلن": {
    "lexicon:misras": 140,
-   "lexicon:correct": 127,
+   "lexicon:correct": 136,
    "nigar:misras": 166,
    "nigar:correct": 141,
    "combined:misras": 166,
-   "combined:correct": 147,
+   "combined:correct": 156,
    "dataset:misras": 3,
    "dataset:correct": 3
   },
   "فاعِلاتن مفاعِلن فَعِلن": {
    "lexicon:misras": 47,
-   "lexicon:correct": 36,
+   "lexicon:correct": 39,
    "nigar:misras": 54,
    "nigar:correct": 47,
    "combined:misras": 54,
-   "combined:correct": 42
+   "combined:correct": 45
   },
   "مستفعِلن مستفعِلن مستفعِلن مستفعِلن": {
    "lexicon:misras": 5,
-   "lexicon:correct": 4,
+   "lexicon:correct": 5,
    "nigar:misras": 6,
    "nigar:correct": 6,
    "combined:misras": 6,
-   "combined:correct": 5
+   "combined:correct": 6
   },
   "مفتَعِلن مفاعِلن مفتَعِلن مفاعِلن": {
    "lexicon:misras": 16,
@@ -79,107 +79,107 @@
   },
   "فاعِلاتن فَعِلاتن فَعِلاتن فَعِلن": {
    "lexicon:misras": 140,
-   "lexicon:correct": 106,
+   "lexicon:correct": 125,
    "nigar:misras": 164,
    "nigar:correct": 110,
    "combined:misras": 164,
-   "combined:correct": 123,
+   "combined:correct": 142,
    "dataset:misras": 11,
-   "dataset:correct": 8
+   "dataset:correct": 10
   },
   "فاعِلاتن فَعِلاتن فَعِلاتن فِعْلن": {
    "lexicon:misras": 135,
-   "lexicon:correct": 106,
+   "lexicon:correct": 128,
    "nigar:misras": 161,
    "nigar:correct": 106,
    "combined:misras": 161,
-   "combined:correct": 120,
+   "combined:correct": 142,
    "dataset:misras": 2,
    "dataset:correct": 2
   },
   "فاعِلاتن فاعِلاتن فاعِلاتن فاعِلن": {
    "lexicon:misras": 212,
-   "lexicon:correct": 136,
+   "lexicon:correct": 173,
    "nigar:misras": 263,
    "nigar:correct": 207,
    "combined:misras": 263,
-   "combined:correct": 166,
+   "combined:correct": 203,
    "dataset:misras": 2,
-   "dataset:correct": 1
+   "dataset:correct": 2
   },
   "فَعِلات فاعِلاتن فَعِلات فاعِلاتن": {
    "lexicon:misras": 22,
-   "lexicon:correct": 11,
+   "lexicon:correct": 19,
    "nigar:misras": 30,
    "nigar:correct": 23,
    "combined:misras": 30,
-   "combined:correct": 18
+   "combined:correct": 26
   },
   "مفعول فاعِلاتن مفعول فاعِلاتن": {
    "lexicon:misras": 31,
-   "lexicon:correct": 24,
+   "lexicon:correct": 30,
    "nigar:misras": 40,
    "nigar:correct": 31,
    "combined:misras": 40,
-   "combined:correct": 30
+   "combined:correct": 36
   },
   "فاعِلاتن فاعِلاتن فاعِلن": {
    "lexicon:misras": 26,
-   "lexicon:correct": 23,
+   "lexicon:correct": 26,
    "nigar:misras": 30,
    "nigar:correct": 25,
    "combined:misras": 30,
-   "combined:correct": 26
+   "combined:correct": 29
   },
   "فاعِلاتن فَعِلاتن فِعْلن": {
    "lexicon:misras": 17,
-   "lexicon:correct": 11,
+   "lexicon:correct": 14,
    "nigar:misras": 18,
    "nigar:correct": 10,
    "combined:misras": 18,
-   "combined:correct": 11
+   "combined:correct": 14
   },
   "فاعِلاتن فَعِلاتن فَعِلن": {
    "lexicon:misras": 26,
-   "lexicon:correct": 15,
+   "lexicon:correct": 18,
    "nigar:misras": 32,
    "nigar:correct": 15,
    "combined:misras": 32,
-   "combined:correct": 16
+   "combined:correct": 19
   },
   "متَفاعلن متَفاعلن متَفاعلن متَفاعلن": {
    "lexicon:misras": 20,
-   "lexicon:correct": 16,
+   "lexicon:correct": 18,
    "nigar:misras": 24,
    "nigar:correct": 20,
    "combined:misras": 24,
-   "combined:correct": 18,
+   "combined:correct": 20,
    "dataset:misras": 10,
-   "dataset:correct": 8
+   "dataset:correct": 9
   },
   "فاعِلن فاعِلن فاعِلن فاعِلن": {
    "lexicon:misras": 18,
-   "lexicon:correct": 14,
+   "lexicon:correct": 18,
    "nigar:misras": 24,
    "nigar:correct": 16,
    "combined:misras": 24,
-   "combined:correct": 19
+   "combined:correct": 23
   },
   "فَعُولن فَعُولن فَعُولن فَعُولن": {
    "lexicon:misras": 33,
-   "lexicon:correct": 30,
+   "lexicon:correct": 31,
    "nigar:misras": 40,
    "nigar:correct": 29,
    "combined:misras": 40,
-   "combined:correct": 34
+   "combined:correct": 35
   },
   "فَعُولن فَعُولن فَعُولن فَعَل": {
    "lexicon:misras": 13,
-   "lexicon:correct": 7,
+   "lexicon:correct": 10,
    "nigar:misras": 18,
    "nigar:correct": 12,
    "combined:misras": 18,
-   "combined:correct": 9
+   "combined:correct": 12
   },
   "مفاعِلن فَعِلاتن مفاعِلن فَعِلاتن": {
    "lexicon:misras": 8,
@@ -191,27 +191,27 @@
   },
   "مفاعِلن فَعِلاتن مفاعِلن فَعِلن": {
    "lexicon:misras": 61,
-   "lexicon:correct": 47,
+   "lexicon:correct": 55,
    "nigar:misras": 64,
    "nigar:correct": 55,
    "combined:misras": 64,
-   "combined:correct": 49
+   "combined:correct": 57
   },
   "مفعول فاعلات مفاعیل فاعِلن": {
    "lexicon:misras": 223,
-   "lexicon:correct": 163,
+   "lexicon:correct": 195,
    "nigar:misras": 266,
    "nigar:correct": 206,
    "combined:misras": 266,
-   "combined:correct": 187
+   "combined:correct": 219
   },
   "مفتَعِلن فاعِلن مفتَعِلن فاعِلن": {
    "nigar:misras": 6,
    "nigar:correct": 5,
    "combined:misras": 6,
-   "combined:correct": 4,
+   "combined:correct": 5,
    "lexicon:misras": 3,
-   "lexicon:correct": 2
+   "lexicon:correct": 3
   },
   "مفتَعِلن فاعلات مفتَعِلن فِع": {
    "lexicon:misras": 6,
@@ -225,19 +225,19 @@
    "nigar:misras": 44,
    "nigar:correct": 33,
    "combined:misras": 44,
-   "combined:correct": 31,
+   "combined:correct": 35,
    "lexicon:misras": 32,
-   "lexicon:correct": 23
+   "lexicon:correct": 27
   },
   "مفعول مفاعیل مفاعیل فَعُولن": {
    "lexicon:misras": 113,
-   "lexicon:correct": 84,
+   "lexicon:correct": 105,
    "nigar:misras": 150,
    "nigar:correct": 114,
    "combined:misras": 150,
-   "combined:correct": 111,
+   "combined:correct": 132,
    "dataset:misras": 6,
-   "dataset:correct": 4
+   "dataset:correct": 6
   },
   "فاعِلن مفاعیلن فاعِلن مفاعیلن": {
    "nigar:misras": 20,
@@ -249,11 +249,11 @@
   },
   "مفاعیلن مفاعیلن مفاعیلن مفاعیلن": {
    "lexicon:misras": 170,
-   "lexicon:correct": 127,
+   "lexicon:correct": 157,
    "nigar:misras": 228,
    "nigar:correct": 183,
    "combined:misras": 228,
-   "combined:correct": 166
+   "combined:correct": 196
   },
   "مفاعِلن مفاعِلن مفاعِلن مفاعِلن": {
    "lexicon:misras": 5,
@@ -265,19 +265,19 @@
   },
   "مفعول مفاعِلن فَعُولن": {
    "lexicon:misras": 10,
-   "lexicon:correct": 7,
+   "lexicon:correct": 9,
    "nigar:misras": 12,
    "nigar:correct": 10,
    "combined:misras": 12,
-   "combined:correct": 9
+   "combined:correct": 11
   },
   "مفاعیلن مفاعیلن فَعُولن": {
    "lexicon:misras": 31,
-   "lexicon:correct": 29,
+   "lexicon:correct": 31,
    "nigar:misras": 34,
    "nigar:correct": 31,
    "combined:misras": 34,
-   "combined:correct": 32
+   "combined:correct": 34
   }
  }
 }

@@ -67,3 +67,11 @@ def test_wrong_meter_scores_below_one(matcher) -> None:
 def test_rukn_weights(rukn: str, weights: str) -> None:
     from scanner.meters import rukn_weight
     assert rukn_weight(rukn) == weights
+
+
+def test_misra_fits_only_through_an_alternative_reading() -> None:
+    from scanner.meters import load_matcher, misra_groups
+    matcher = load_matcher()
+    # Real misra from the dataset: "koī" must be read ku-ī (12) for Hazaj musaddas mahzuf.
+    assert "hazaj_10" in misra_groups(matcher, "koī ab ke zamāne meñ na hogā")
+    assert "hazaj_10" not in matcher.matches(scan_misra("koī ab ke zamāne meñ na hogā"))

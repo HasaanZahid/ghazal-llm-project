@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from config import (  # noqa: E402
     ALL_BOUNDARIES, METER_CATALOGUE, METER_GROUPS, RUKN_WEIGHTS, TARGET_METERS,
 )
-from scanner.syllabify import LONG, SHORT, Syllable  # noqa: E402
+from scanner.syllabify import LONG, SHORT, Syllable, scan_readings  # noqa: E402
 
 PATTERN_END = "end"  # trie key marking that a full pattern ends at this node
 
@@ -21,7 +21,7 @@ EXPECTED_TARGET_PATTERNS = {
     "M2": "1222 1222 1222 1222",
     "M3": "2122 1212 22",
     "M4": "1212 1122 1212 22",
-    "M5": "122 122 122 12",
+    "M5": "1122 1122 1122 112",
 }
 
 Feet = tuple[str, ...]
@@ -217,6 +217,14 @@ def edit_distance(syllables: Sequence[Syllable], pattern: list[int]) -> int:
     if n and SHORT in possible_weights(syllables[-1]):
         best = min(best, dist[n - 1][m])
     return best
+
+
+def misra_groups(matcher: MeterMatcher, en: str) -> set[str] | None:
+    """Groups any reading of a transliterated misra fits; None if it can't be scanned."""
+    readings = scan_readings(en)
+    if readings is None:
+        return None
+    return set().union(*(matcher.matches(r) for r in readings))
 
 
 def load_matcher() -> MeterMatcher:

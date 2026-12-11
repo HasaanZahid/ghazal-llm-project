@@ -16,8 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scanner.aruuz_api import codes_to_syllables  # noqa: E402
 from scanner.lexicon import load_transliterator  # noqa: E402
-from scanner.meters import afail_to_feet, load_groups, load_meters, MeterMatcher  # noqa: E402
-from scanner.syllabify import scan_misra  # noqa: E402
+from scanner.meters import afail_to_feet, load_groups, load_meters, MeterMatcher, misra_groups  # noqa: E402
 
 SELECTION_PATH = Path("data/processed/aruuz_selection.jsonl")
 DATASET_PATH = Path("data/processed/ghazals_rq.jsonl")
@@ -90,12 +89,12 @@ class NigarScanner:
 
 def our_groups(matcher: MeterMatcher, en: str | None) -> set[str] | None:
     """Groups our scanner finds for a transliteration; None if there is none to scan."""
-    syllables = scan_misra(en) if en else None
-    return None if syllables is None else matcher.matches(syllables)
+    return misra_groups(matcher, en) if en else None
 
 
 def main() -> None:
     """Score every scanner per misra and per poem; write rows and a numbers-only summary."""
+    sys.stdout.reconfigure(encoding="utf-8")  # skip reasons hold Urdu meter names
     groups = load_groups(load_meters())
     matcher = MeterMatcher(groups)
     dataset_en = dataset_transliterations()

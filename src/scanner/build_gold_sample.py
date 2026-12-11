@@ -19,7 +19,7 @@ PAGE_PATH = GOLD_DIR / "gold_review.html"
 TEMPLATE_PATH = Path(__file__).with_name("gold_review_template.html")
 SEED = 42
 
-# M1–M5 plus Ramal musamman makhboon, the likely replacement for M5.
+# M1–M5 (M5 is now Ramal musamman makhboon) plus Mutaqarib, the meter M5 replaced.
 GOLD_GROUPS = ["ramal_02", "hazaj_01", "khafif_mahzuf", "mujtath_musamman", "mutaqarib_03",
                "ramal_musamman_makhboon"]
 SCANNER_YES_PER_GROUP = 20  # scanner says the misra is in the group: checks precision

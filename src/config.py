@@ -232,5 +232,7 @@ TARGET_METERS = {
     "M2": ("Hazaj", "مثمن سالم"),
     "M3": ("Khafif", "مسدس سالم مخبون محذوف"),
     "M4": ("Mujtath", "مثمن مخبون محذوف مسکن"),
-    "M5": ("Mutaqarib", "مثمن محذوف"),
+    # Mutaqarib musamman mahzuf had only ~800 couplets (< 2,000), so M5 is now
+    # Ramal musamman makhboon, the most common meter outside M1–M4.
+    "M5": ("Ramal", "مثمن مخبون محذوف"),
 }

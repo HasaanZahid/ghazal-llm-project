@@ -1,0 +1,8 @@
+# Data download
+huggingface_hub
+
+# Scansion: Aruuz Nigar (GPL-3.0), pinned to a reviewed commit; core library has no dependencies
+aruuz @ git+https://github.com/tariquesani/aruuz-nigar.git@c782a42c24318980354dca2b0e341c6ef2499e41
+
+# Tests
+pytest

@@ -241,6 +241,7 @@ TARGET_METERS = {
 SPLIT_SEED = 13
 VAL_COUPLETS_PER_BEHR = 100
 TEST_COUPLETS_PER_BEHR = 100    # CLAUDE.md: 500 test couplets, 100 per behr
-# Train couplets per behr. None balances train too: every behr gets as many as the smallest
-# one has. Set a number to cap instead (behrs with fewer keep all of theirs).
-TRAIN_COUPLETS_PER_BEHR = None
+# Train couplets per behr. None balances train fully (every behr gets as many as the smallest,
+# ~3,100, dropping half the data). A cap keeps most of the data at a mild imbalance; behrs with
+# fewer keep all of theirs. Val/test stay balanced either way, so the metrics stay fair.
+TRAIN_COUPLETS_PER_BEHR = 6000

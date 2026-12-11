@@ -3,3 +3,6 @@ data/raw/
 data/processed/
 __pycache__/
 *.safetensors
+CLAUDE.md
+# Aruuz writes debug/explain logs to the working directory
+logs/

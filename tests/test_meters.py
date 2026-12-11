@@ -55,3 +55,15 @@ def test_wrong_meter_scores_below_one(matcher) -> None:
     syllables = scan_misra("hazāroñ ḳhvāhisheñ aisī ki har ḳhvāhish pe dam nikle")
     assert "khafif_mahzuf" not in matcher.matches(syllables)
     assert matcher.similarity(syllables, "khafif_mahzuf") < 1.0
+
+
+@pytest.mark.parametrize("rukn, weights", [
+    ("مفاعلاتن", "12122"),   # mu-fā-ʿi-lā-tun (Jamil); was wrongly 121122
+    ("مفاعلتن", "12112"),    # mu-fā-ʿa-la-tun (Wafir)
+    ("متفاعلن", "11212"),    # mu-ta-fā-ʿi-lun (Kamil)
+    ("فاعلاتن", "2122"),
+    ("مفاعیلن", "1222"),
+])
+def test_rukn_weights(rukn: str, weights: str) -> None:
+    from scanner.meters import rukn_weight
+    assert rukn_weight(rukn) == weights

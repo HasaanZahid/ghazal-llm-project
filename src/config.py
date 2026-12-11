@@ -219,8 +219,8 @@ METER_GROUPS = [
 
 # Two filters keep training data clean without losing whole ghazals to one scanner error.
 # Ghazal level: share of misras that must match one meter group for the ghazal to get that
-# label. 0.8 allows 2 misses in a typical 14-misra ghazal; revisit once the gold-set
-# scanner accuracy is known (≈97% accuracy would make 0.9 affordable).
+# label. 0.8 allows 2 misses in a typical 14-misra ghazal. Kept after the gold set
+# (95.5% scanner accuracy): 0.9 would cost ~8% of couplets for little gain.
 BEHR_MIN_SHARE = 0.8
 # Couplet level: train only on couplets whose both misras match the ghazal's group.
 COUPLET_REQUIRE_MATCH = True
@@ -236,3 +236,11 @@ TARGET_METERS = {
     # Ramal musamman makhboon, the most common meter outside M1–M4.
     "M5": ("Ramal", "مثمن مخبون محذوف"),
 }
+
+# Splits (src/dataset/build_splits.py): whole ghazals go to one split, so no ghazal is in two.
+SPLIT_SEED = 13
+VAL_COUPLETS_PER_BEHR = 100
+TEST_COUPLETS_PER_BEHR = 100    # CLAUDE.md: 500 test couplets, 100 per behr
+# Train couplets per behr. None balances train too: every behr gets as many as the smallest
+# one has. Set a number to cap instead (behrs with fewer keep all of theirs).
+TRAIN_COUPLETS_PER_BEHR = None

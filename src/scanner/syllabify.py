@@ -78,8 +78,10 @@ def to_phones(word: str) -> list[Phone]:
         next_is_h = word.startswith("h", i + 1)
         joins_h = ch in ASPIRABLE or (aspirated_nasal and i == aspirated_nasal.end() - 2)
         if next_is_h and joins_h:
-            phones.append(Phone(ch + "h", False))
-            i += 2
+            # "chh" (چھ) is ch (چ) plus aspiration: one letter, not ch + h.
+            length = 3 if word.startswith("chh", i) else 2
+            phones.append(Phone(word[i:i + length], False))
+            i += length
             continue
         phones.append(Phone(ch, False))
         i += 1

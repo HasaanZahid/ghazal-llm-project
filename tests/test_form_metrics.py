@@ -14,6 +14,12 @@ def test_parse_chat_reply_drops_preamble_numbering_and_quotes() -> None:
     assert parse_couplet(reply) == (M1, M2)
 
 
+def test_parse_skips_echoed_arkan() -> None:
+    reply = f"Hazaj musamman salim,\nمفاعیلن مفاعیلن مفاعیلن مفاعیلن،\n{M1}\n{M2}"
+    assert parse_couplet(reply) == (M1, M2)
+    assert parse_couplet("فعِلاتن فعِلاتن فعِلاتن فعِلن\n" + M1) is None
+
+
 def test_parse_fails_on_one_line() -> None:
     assert parse_couplet(M1) is None
     assert parse_couplet(f"{M1} <sep> <end>") is None

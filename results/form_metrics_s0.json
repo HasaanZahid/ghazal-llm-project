@@ -1,0 +1,72 @@
+{
+ "system": "s0",
+ "overall": {
+  "couplets": 500,
+  "parsed": 0.896,
+  "meter_acc": 0.002,
+  "couplet_meter": 0.0,
+  "similarity": 0.2756221736596737,
+  "radif": 0.043209876543209874,
+  "qafia": 0.006,
+  "full_form": 0.0,
+  "f1": 0.003950834064969272
+ },
+ "per_behr": {
+  "M1": {
+   "couplets": 100,
+   "parsed": 0.9,
+   "meter_acc": 0.0,
+   "couplet_meter": 0.0,
+   "similarity": 0.24666666666666667,
+   "radif": 0.02,
+   "qafia": 0.01,
+   "full_form": 0.0,
+   "f1": 0.0
+  },
+  "M2": {
+   "couplets": 100,
+   "parsed": 0.88,
+   "meter_acc": 0.005,
+   "couplet_meter": 0.0,
+   "similarity": 0.2378125,
+   "radif": 0.0967741935483871,
+   "qafia": 0.01,
+   "full_form": 0.0,
+   "f1": 0.009950248756218905
+  },
+  "M3": {
+   "couplets": 100,
+   "parsed": 0.9,
+   "meter_acc": 0.005,
+   "couplet_meter": 0.0,
+   "similarity": 0.34877272727272723,
+   "radif": 0.03225806451612903,
+   "qafia": 0.0,
+   "full_form": 0.0,
+   "f1": 0.00980392156862745
+  },
+  "M4": {
+   "couplets": 100,
+   "parsed": 0.87,
+   "meter_acc": 0.0,
+   "couplet_meter": 0.0,
+   "similarity": 0.2755201465201465,
+   "radif": 0.04,
+   "qafia": 0.0,
+   "full_form": 0.0,
+   "f1": 0.0
+  },
+  "M5": {
+   "couplets": 100,
+   "parsed": 0.93,
+   "meter_acc": 0.0,
+   "couplet_meter": 0.0,
+   "similarity": 0.26933882783882784,
+   "radif": 0.03,
+   "qafia": 0.01,
+   "full_form": 0.0,
+   "f1": 0.0
+  }
+ },
+ "metric_false_pass": 0.018076109936575054
+}

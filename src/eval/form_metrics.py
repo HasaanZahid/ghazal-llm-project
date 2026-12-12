@@ -16,6 +16,7 @@ Definitions (a couplet whose reply can't be split into two misras fails every ch
 Per-couplet rows (with text) go to data/processed/generations/; numbers only to results/.
 """
 import argparse
+from functools import cache
 import json
 import sys
 import unicodedata
@@ -23,7 +24,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from config import TARGET_METERS  # noqa: E402
+from config import RUKN_WEIGHTS, TARGET_METERS  # noqa: E402
 from preprocess.extract_radif_qafia import tokenize  # noqa: E402
 from scanner.gold_verdicts import metric_groups  # noqa: E402
 from scanner.lexicon import Transliterator, load_transliterator  # noqa: E402
@@ -38,6 +39,8 @@ VALIDATION_PATH = RESULTS_DIR / "scanner_on_aruuz_selection.json"
 TARGETS = list(TARGET_METERS)
 NONE = "none"
 SEP, END = "<sep>", "<end>"
+MAX_MISRA_WORDS = 14   # the longest misra in our data; longer lines can't fit M1–M5, and
+                       # Aruuz Nigar's readings explode on them, so they aren't scanned
 
 
 def is_urdu_letter(ch: str) -> bool:
@@ -52,14 +55,29 @@ def clean_misra(text: str) -> str:
     return " ".join("".join(kept).split())
 
 
+@cache
+def arkan_words() -> frozenset[str]:
+    """Every foot name (مفاعیلن, فعِلن, …) as a comparison word."""
+    return frozenset("".join(words(rukn)) for rukn in RUKN_WEIGHTS)
+
+
+def is_arkan(line: str) -> bool:
+    """A line of meter feet only: an echo of the prompt, which would otherwise count as a
+    misra that fits the meter perfectly."""
+    line_words = words(line)
+    return bool(line_words) and all(w in arkan_words() for w in line_words)
+
+
 def parse_couplet(output: str) -> tuple[str, str] | None:
-    """The two misras of a reply: split on <sep> if present, else the first two Urdu lines."""
+    """The two misras of a reply: split on <sep> if present, else the first two Urdu lines
+    that aren't an echo of the arkan."""
     output = output.split(END)[0]
     if SEP in output:
         parts = [clean_misra(p) for p in output.split(SEP)[:2]]
     else:
         lines = [clean_misra(line) for line in output.splitlines()]
-        parts = [line for line in lines if any(is_urdu_letter(ch) for ch in line)][:2]
+        parts = [line for line in lines
+                 if any(is_urdu_letter(ch) for ch in line) and not is_arkan(line)][:2]
     if len(parts) < 2 or not all(parts):
         return None
     return parts[0], parts[1]
@@ -116,11 +134,15 @@ class MisraScorer:
 
     def fits(self, misra: str) -> set[str]:
         """Target behrs the metric accepts for the misra."""
+        if len(misra.split()) > MAX_MISRA_WORDS:
+            return set()
         groups = metric_groups(misra, self.matcher, self.translit, self.nigar)
         return {t for t, gid in self.target_ids.items() if gid in groups}
 
     def similarity(self, misra: str, behr: str) -> float:
         """Best 1 − normalised edit distance over every reading from either scanner."""
+        if len(misra.split()) > MAX_MISRA_WORDS:
+            return 0.0
         en, _ = self.translit.transliterate(misra)
         readings = (scan_readings(en) or []) if en else []
         readings += self.nigar.readings(misra)

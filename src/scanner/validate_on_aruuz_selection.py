@@ -74,6 +74,7 @@ class NigarScanner:
         self.matcher = matcher
         self.cache = (json.loads(NIGAR_CACHE_PATH.read_text(encoding="utf-8"))
                       if NIGAR_CACHE_PATH.exists() else {})
+        self.recent: dict[str, list[list[Syllable]]] = {}   # readings, this run only
 
     def groups(self, misra: str) -> set[str]:
         """Groups that any of Aruuz Nigar's readings of the misra fit."""
@@ -85,12 +86,17 @@ class NigarScanner:
         return set(self.cache[misra])
 
     def readings(self, misra: str) -> list[list[Syllable]]:
-        """Every scansion Aruuz Nigar offers for the misra, as our syllables (not cached)."""
-        from aruuz.models import Lines
-        from aruuz.scansion import Scansion
-        scanner = Scansion()
-        scanner.add_line(Lines(misra))
-        return [codes_to_syllables(result.word_taqti) for result in scanner.scan_lines()]
+        """Every scansion Aruuz Nigar offers for the misra, as our syllables.
+
+        Kept in memory for the run (not on disk: readings are large), so scoring a misra's
+        groups and then its similarity scans it once."""
+        if misra not in self.recent:
+            from aruuz.models import Lines
+            from aruuz.scansion import Scansion
+            scanner = Scansion()
+            scanner.add_line(Lines(misra))
+            self.recent[misra] = [codes_to_syllables(r.word_taqti) for r in scanner.scan_lines()]
+        return self.recent[misra]
 
     def save(self) -> None:
         """Write the cache back."""

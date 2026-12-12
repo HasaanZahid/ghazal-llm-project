@@ -19,6 +19,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scanner.aruuz_api import codes_to_syllables  # noqa: E402
 from scanner.lexicon import load_transliterator  # noqa: E402
+from scanner.syllabify import Syllable  # noqa: E402
 from scanner.meters import (  # noqa: E402
     afail_to_feet, load_groups, load_meters, MeterMatcher, misra_groups, target_groups,
 )
@@ -77,15 +78,19 @@ class NigarScanner:
     def groups(self, misra: str) -> set[str]:
         """Groups that any of Aruuz Nigar's readings of the misra fit."""
         if misra not in self.cache:
-            from aruuz.models import Lines
-            from aruuz.scansion import Scansion
-            scanner = Scansion()
-            scanner.add_line(Lines(misra))
             found: set[str] = set()
-            for result in scanner.scan_lines():
-                found |= self.matcher.matches(codes_to_syllables(result.word_taqti))
+            for syllables in self.readings(misra):
+                found |= self.matcher.matches(syllables)
             self.cache[misra] = sorted(found)
         return set(self.cache[misra])
+
+    def readings(self, misra: str) -> list[list[Syllable]]:
+        """Every scansion Aruuz Nigar offers for the misra, as our syllables (not cached)."""
+        from aruuz.models import Lines
+        from aruuz.scansion import Scansion
+        scanner = Scansion()
+        scanner.add_line(Lines(misra))
+        return [codes_to_syllables(result.word_taqti) for result in scanner.scan_lines()]
 
     def save(self) -> None:
         """Write the cache back."""

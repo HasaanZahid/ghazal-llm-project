@@ -15,15 +15,17 @@ FOLDERS = ("splits", "formatted")      # uploaded as-is, keeping their layout
 DATASET_NAME = "ghazal-couplets"
 SYSTEMS = ("s2", "s2_no_behr", "s2_no_qafia", "s1")
 SPLITS = ("train", "val", "test")
+ZERO_SHOT = "s0"                       # prompts only, no training, so test split alone
 
 
 def dataset_card() -> str:
     """A README whose YAML lets `load_dataset(repo, "s2")` pick one system's files."""
     configs = []
-    for name in ("couplets",) + SYSTEMS:
+    for name in ("couplets",) + SYSTEMS + (ZERO_SHOT,):
         folder = "splits" if name == "couplets" else f"formatted/{name}"
+        splits = ("test",) if name == ZERO_SHOT else SPLITS
         configs.append(f"- config_name: {name}\n  data_files:")
-        configs += [f"  - split: {s}\n    path: {folder}/{s}.jsonl" for s in SPLITS]
+        configs += [f"  - split: {s}\n    path: {folder}/{s}.jsonl" for s in splits]
     return (
         "---\n" + "configs:\n" + "\n".join(configs) + "\n---\n\n"
         "# Ghazal couplets (private)\n\n"

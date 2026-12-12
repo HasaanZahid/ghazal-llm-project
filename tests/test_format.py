@@ -36,3 +36,16 @@ def test_empty_radif_keeps_its_tags() -> None:
 def test_special_tokens_cover_every_behr() -> None:
     tokens = special_tokens()
     assert [t for t in tokens if t.startswith("<behr=")] == [f"<behr=M{i}>" for i in range(1, 6)]
+
+
+def test_s0_instruction_spells_out_the_form() -> None:
+    from dataset.zero_shot_prompts import build_instruction
+    text = build_instruction({**COUPLET, "theme": "دوا"})
+    assert "فاعلاتن مفاعلن فعِلُن" in text and "2122 1212 112" in text
+    assert '"ہے"' in text and '"کیا"' in text and "Theme: دوا." in text
+
+
+def test_s0_instruction_without_radif_ends_on_qafia() -> None:
+    from dataset.zero_shot_prompts import build_instruction
+    text = build_instruction({**COUPLET, "radif": "", "theme": ""})
+    assert "No radif" in text and "Radif:" not in text and "Theme" not in text

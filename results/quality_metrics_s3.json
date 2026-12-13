@@ -1,0 +1,11 @@
+{
+ "system": "s3",
+ "source": "local",
+ "couplets": 500,
+ "distinct_2": 0.6959196484620214,
+ "self_bleu": 0.26666737068011126,
+ "repetition": 0.08,
+ "unknown_words": 0.007027328499721138,
+ "copy_rate": 0.0,
+ "unparsed": 0
+}

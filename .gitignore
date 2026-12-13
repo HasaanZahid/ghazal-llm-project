@@ -2,6 +2,7 @@
 data/raw/
 data/processed/
 data/gold/
+data/human_eval/
 __pycache__/
 *.safetensors
 CLAUDE.md

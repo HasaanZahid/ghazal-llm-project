@@ -1,0 +1,11 @@
+{
+ "system": "ref",
+ "source": "data\\processed\\splits\\test.jsonl",
+ "couplets": 500,
+ "distinct_2": 0.7990301724137931,
+ "self_bleu": 0.24402629198620512,
+ "repetition": 0.06,
+ "unknown_words": 0.01745014245014245,
+ "copy_rate": 0.0,
+ "unparsed": 0
+}

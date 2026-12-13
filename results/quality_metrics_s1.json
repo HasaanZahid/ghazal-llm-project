@@ -1,0 +1,11 @@
+{
+ "system": "s1",
+ "source": "Hub",
+ "couplets": 500,
+ "distinct_2": 0.7140967997884158,
+ "self_bleu": 0.24104639370399505,
+ "repetition": 0.092,
+ "unknown_words": 0.003737444522307872,
+ "copy_rate": 0.0,
+ "unparsed": 0
+}

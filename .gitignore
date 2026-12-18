@@ -8,3 +8,5 @@ __pycache__/
 CLAUDE.md
 # Aruuz writes debug/explain logs to the working directory
 logs/
+# Local adapters and checkpoints (never committed)
+models/

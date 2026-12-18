@@ -1,0 +1,12 @@
+# Local GPU training (src/train/train_lora.py). Kept apart from requirements.txt so the
+# scanner, metrics and app stay light.
+# Install PyTorch with CUDA first:
+#   pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126
+# then:
+#   pip install -r requirements-train.txt
+torch==2.14.1
+transformers==5.27.1
+peft==0.22.0
+bitsandbytes==0.51.0
+accelerate==1.16.0
+datasets==5.2.0

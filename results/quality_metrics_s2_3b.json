@@ -1,0 +1,11 @@
+{
+ "system": "s2_3b",
+ "source": "local",
+ "couplets": 500,
+ "distinct_2": 0.7050296230934073,
+ "self_bleu": 0.2609065974997651,
+ "repetition": 0.072,
+ "unknown_words": 0.008731669092130303,
+ "copy_rate": 0.0,
+ "unparsed": 0
+}

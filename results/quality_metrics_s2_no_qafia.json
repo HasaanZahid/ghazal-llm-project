@@ -1,0 +1,11 @@
+{
+ "system": "s2_no_qafia",
+ "source": "Hub",
+ "couplets": 500,
+ "distinct_2": 0.7058823529411765,
+ "self_bleu": 0.2530674341499609,
+ "repetition": 0.096,
+ "unknown_words": 0.006587762393925859,
+ "copy_rate": 0.0,
+ "unparsed": 0
+}

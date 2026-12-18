@@ -1,0 +1,11 @@
+{
+ "system": "s2_no_behr",
+ "source": "Hub",
+ "couplets": 499,
+ "distinct_2": 0.7017854709009131,
+ "self_bleu": 0.2693526448449154,
+ "repetition": 0.08617234468937876,
+ "unknown_words": 0.00647870425914817,
+ "copy_rate": 0.0,
+ "unparsed": 1
+}

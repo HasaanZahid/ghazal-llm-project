@@ -1,0 +1,11 @@
+{
+ "system": "ref",
+ "source": "data\\processed\\splits\\test.jsonl",
+ "ppl_model": "facebook/xglm-564M",
+ "labse_model": "setu4993/LaBSE",
+ "couplets": 500,
+ "perplexity": 213.70635595436661,
+ "perplexity_median": 220.1156022350274,
+ "labse": 0.3112275375649333,
+ "unparsed": 0
+}

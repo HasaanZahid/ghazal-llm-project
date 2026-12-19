@@ -1,0 +1,11 @@
+{
+ "system": "s2_no_qafia",
+ "source": "Hub",
+ "ppl_model": "facebook/xglm-564M",
+ "labse_model": "setu4993/LaBSE",
+ "couplets": 500,
+ "perplexity": 261.83627738675193,
+ "perplexity_median": 274.9426768471445,
+ "labse": 0.32793237721920016,
+ "unparsed": 0
+}

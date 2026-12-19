@@ -1,0 +1,11 @@
+{
+ "system": "s2_05b_qlora_emb",
+ "source": "local",
+ "ppl_model": "facebook/xglm-564M",
+ "labse_model": "setu4993/LaBSE",
+ "couplets": 500,
+ "perplexity": 260.7740573162033,
+ "perplexity_median": 274.15434403069287,
+ "labse": 0.3195219531953335,
+ "unparsed": 0
+}

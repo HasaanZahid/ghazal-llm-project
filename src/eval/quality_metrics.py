@@ -13,7 +13,7 @@ dropped, same-letter variants unified), and only couplets that parse into two mi
   unknown words  share of words never seen in the training couplets (invented or misspelt)
   copy rate      share of couplets whose word 4-grams are ≥ 80% found in the training couplets
 
-Perplexity and LaBSE similarity need a GPU and are left to a notebook.
+Perplexity and LaBSE similarity need a GPU: see fluency_metrics.py.
 """
 import argparse
 import json

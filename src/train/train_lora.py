@@ -49,13 +49,16 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--base-model", default="Qwen/Qwen2.5-3B")
     parser.add_argument("--max-steps", type=int, default=-1, help="stop early (trial run); -1 = full epochs")
     parser.add_argument("--learning-rate", type=float, default=LEARNING_RATE)
+    parser.add_argument("--train-embeddings", action="store_true",
+                        help="train full embed_tokens and lm_head (as the Colab notebook) instead of the new rows")
     parser.add_argument("--gradient-checkpointing", action="store_true", help="less memory, ~30%% slower")
     return parser.parse_args()
 
 
-def run_name(base_model: str, system: str) -> str:
-    """Folder name for the adapter, e.g. qwen2.5-3b-lora-s2."""
-    return f"{base_model.split('/')[-1].lower()}-lora-{system}"
+def run_name(base_model: str, system: str, train_embeddings: bool) -> str:
+    """Folder name for the adapter, e.g. qwen2.5-3b-lora-s2 or qwen2.5-0.5b-lora-s2-emb."""
+    suffix = "-emb" if train_embeddings else ""
+    return f"{base_model.split('/')[-1].lower()}-lora-{system}{suffix}"
 
 
 def load_tokenizer(base_model: str, special_tokens: list[str]) -> AutoTokenizer:
@@ -114,14 +117,17 @@ def main() -> None:
     train, val, truncated = load_splits(args.system, tokenizer)
 
     model = load_model(args.base_model, tokenizer, new_ids, args.gradient_checkpointing)
+    if args.train_embeddings:
+        embedding_options = {"modules_to_save": ["embed_tokens", "lm_head"]}
+    else:
+        embedding_options = {"trainable_token_indices": {"embed_tokens": new_ids}}
     lora = LoraConfig(r=LORA_RANK, lora_alpha=LORA_ALPHA, lora_dropout=LORA_DROPOUT,
-                      target_modules=LORA_TARGETS, trainable_token_indices={"embed_tokens": new_ids},
-                      task_type="CAUSAL_LM")
+                      target_modules=LORA_TARGETS, task_type="CAUSAL_LM", **embedding_options)
     model = get_peft_model(model, lora)
     model.print_trainable_parameters()
 
     full_steps = math.ceil(len(train) / BATCH_SIZE) * EPOCHS
-    out_dir = MODELS_DIR / run_name(args.base_model, args.system)
+    out_dir = MODELS_DIR / run_name(args.base_model, args.system, args.train_embeddings)
     trial = args.max_steps > 0
     training_args = TrainingArguments(
         output_dir=str(out_dir / "checkpoints"), num_train_epochs=EPOCHS, max_steps=args.max_steps,
@@ -143,7 +149,7 @@ def main() -> None:
     tokenizer.save_pretrained(out_dir)
 
     per_step = seconds / steps_done
-    print(f"\n{run_name(args.base_model, args.system)}  ({'trial' if trial else 'full run'})")
+    print(f"\n{run_name(args.base_model, args.system, args.train_embeddings)}  ({'trial' if trial else 'full run'})")
     print(f"  rows: train {len(train)}, val {len(val)}, truncated {truncated}")
     print(f"  steps: {steps_done} of {full_steps} for {EPOCHS} epochs; {per_step:.2f} s/step; "
           f"learning rate {args.learning_rate:g}")

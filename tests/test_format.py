@@ -18,9 +18,11 @@ def test_rarest_theme_wins() -> None:
 
 
 def test_s2_prompt_and_completion() -> None:
-    record = {**COUPLET, "theme": "دوا"}
+    # The qafia token carries rhyme words from other shers of the ghazal, not the couplet's own کیا.
+    record = {**COUPLET, "theme": "دوا", "qafia_examples": "ماجرا مدعا"}
     fields = ("behr", "radif", "qafia", "theme")
-    assert build_prompt(record, fields) == "<behr=M3> <radif>ہے</radif> <qafia>کیا</qafia> <theme>دوا</theme> <m1>"
+    assert build_prompt(record, fields) == (
+        "<behr=M3> <radif>ہے</radif> <qafia>ماجرا مدعا</qafia> <theme>دوا</theme> <m1>")
     assert build_completion(record) == " دلِ ناداں تجھے ہوا کیا ہے <sep> آخر اس درد کی دوا کیا ہے <end>"
 
 

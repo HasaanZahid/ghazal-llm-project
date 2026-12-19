@@ -88,23 +88,23 @@ def rhyme_ending(words: list[str]) -> str:
 
 
 def main() -> None:
-    """Read labelled ghazals, write {ghazal id: sound}, a sample and stats."""
+    """Read labelled ghazals, write {ghazal id: {sound, per-sher reading}}, a sample and stats."""
     sys.stdout.reconfigure(encoding="utf-8")
     transliterator = load_transliterator()
-    sounds: dict[str, str] = {}
+    sounds: dict[str, dict] = {}
     sample, stats, endings = [], Counter(), Counter()
     with IN_PATH.open(encoding="utf-8") as f:
         for line in f:
             g = json.loads(line)
-            if not g.get("behr_labelled"):
+            if not g.get("behr_labelled") or not g["qafias"]:
                 continue
             stats["ghazals"] += 1
-            qafias = [q for q in (g["qafias"] or []) if q]
-            read = en_qafias(g)
+            qafias = [q for q in g["qafias"] if q]
+            read = en_qafias(g)   # one per sher, in sher order
             if read is not None:
                 stats["read_from_transliteration"] += 1
             else:
-                read = [word_sound(transliterator, q) for q in qafias]
+                read = [word_sound(transliterator, q) if q else None for q in g["qafias"]]
             known = [r for r in read if r]
             stats["qafia_words"] += len(qafias)
             stats["qafia_words_unread"] += len(qafias) - len(known)
@@ -115,13 +115,13 @@ def main() -> None:
             if not sound:
                 stats["no_sound_no_shared_vowel"] += 1
                 continue
-            sounds[g["id"]] = sound
+            sounds[g["id"]] = {"sound": sound, "read": read}
             endings[sound] += 1
             stats["qafia_words_off_sound"] += sum(not r.endswith(sound) for r in known)
             if len(sample) < SAMPLE_SIZE:
                 sample.append({"qafias": qafias, "read_as": read, "sound": sound})
 
-    OUT_PATH.write_text(json.dumps(sounds, ensure_ascii=False, indent=0), encoding="utf-8")
+    OUT_PATH.write_text(json.dumps(sounds, ensure_ascii=False), encoding="utf-8")
     SAMPLE_PATH.write_text(json.dumps(sample, ensure_ascii=False, indent=1), encoding="utf-8")
     n = stats["ghazals"]
     print(f"behr-labelled ghazals: {n}")

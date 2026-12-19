@@ -1,0 +1,62 @@
+{
+ "couplets": 500,
+ "models": {
+  "Qwen/Qwen2.5-0.5B": {
+   "params_b": 0.494032768,
+   "chars_per_token": 1.4184466019417477,
+   "bpc": 3.5726278036599437,
+   "bpc_shuffled": 3.7350282099755163,
+   "order_gap": 0.16240040631557262
+  },
+  "Qwen/Qwen2.5-3B": {
+   "params_b": 3.085938688,
+   "chars_per_token": 1.4184466019417477,
+   "bpc": 3.121887246973015,
+   "bpc_shuffled": 3.449215613638986,
+   "order_gap": 0.327328366665971
+  },
+  "Qwen/Qwen3-1.7B-Base": {
+   "params_b": 1.720574976,
+   "chars_per_token": 1.4184466019417477,
+   "bpc": 2.839048133122818,
+   "bpc_shuffled": 3.2203894770629,
+   "order_gap": 0.3813413439400817
+  },
+  "Qwen/Qwen3.5-0.8B-Base": {
+   "params_b": 0.752393024,
+   "chars_per_token": 2.2485571373605233,
+   "bpc": 2.943071640557639,
+   "bpc_shuffled": 3.291964390020799,
+   "order_gap": 0.34889274946315973
+  },
+  "Qwen/Qwen3.5-2B-Base": {
+   "params_b": 1.881825088,
+   "chars_per_token": 2.2485571373605233,
+   "bpc": 2.7887749845517535,
+   "bpc_shuffled": 3.207038926028294,
+   "order_gap": 0.41826394147654034
+  },
+  "Qwen/Qwen3.5-4B-Base": {
+   "params_b": 4.205751296,
+   "chars_per_token": 2.2485571373605233,
+   "bpc": 2.627795132487844,
+   "bpc_shuffled": 3.122400781282706,
+   "order_gap": 0.4946056487948618
+  },
+  "google/gemma-4-E2B": {
+   "params_b": 5.104297504,
+   "chars_per_token": 2.885925925925926,
+   "bpc": 2.557240018027141,
+   "bpc_shuffled": 3.2001568500646718,
+   "order_gap": 0.6429168320375309
+  },
+  "CohereLabs/tiny-aya-base": {
+   "params_b": 3.34922752,
+   "chars_per_token": 2.7744896344358283,
+   "bpc": 2.7013756524215387,
+   "bpc_shuffled": 3.243051178703338,
+   "order_gap": 0.5416755262817992
+  }
+ },
+ "failed": {}
+}

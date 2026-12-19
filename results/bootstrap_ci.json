@@ -486,6 +486,50 @@
      0.044
     ]
    }
+  },
+  "s3_gemma": {
+   "meter_acc": {
+    "mean": 0.472,
+    "ci": [
+     0.447,
+     0.498
+    ]
+   },
+   "couplet_meter": {
+    "mean": 0.14,
+    "ci": [
+     0.11,
+     0.172
+    ]
+   },
+   "similarity": {
+    "mean": 0.948165546953047,
+    "ci": [
+     0.9452373384948386,
+     0.9510787695637695
+    ]
+   },
+   "radif": {
+    "mean": 0.9979423868312757,
+    "ci": [
+     0.9937759336099585,
+     1.0
+    ]
+   },
+   "qafia": {
+    "mean": 0.988,
+    "ci": [
+     0.978,
+     0.996
+    ]
+   },
+   "full_form": {
+    "mean": 0.136,
+    "ci": [
+     0.106,
+     0.166
+    ]
+   }
   }
  },
  "comparisons": {
@@ -1037,6 +1081,106 @@
      0.022
     ],
     "significant": false
+   }
+  },
+  "s3_gemma - s2_gemma": {
+   "meter_acc": {
+    "diff": 0.336,
+    "ci": [
+     0.305,
+     0.368
+    ],
+    "significant": true
+   },
+   "couplet_meter": {
+    "diff": 0.112,
+    "ci": [
+     0.08,
+     0.146
+    ],
+    "significant": true
+   },
+   "similarity": {
+    "diff": 0.07132367216117216,
+    "ci": [
+     0.06276987293956043,
+     0.08068619776057276
+    ],
+    "significant": true
+   },
+   "radif": {
+    "diff": 0.00411522633744856,
+    "ci": [
+     -0.00408997955010225,
+     0.012371134020618556
+    ],
+    "significant": false
+   },
+   "qafia": {
+    "diff": 0.012,
+    "ci": [
+     -0.002,
+     0.028
+    ],
+    "significant": false
+   },
+   "full_form": {
+    "diff": 0.108,
+    "ci": [
+     0.076,
+     0.142
+    ],
+    "significant": true
+   }
+  },
+  "s3_gemma - s3": {
+   "meter_acc": {
+    "diff": -0.177,
+    "ci": [
+     -0.206,
+     -0.148
+    ],
+    "significant": true
+   },
+   "couplet_meter": {
+    "diff": -0.228,
+    "ci": [
+     -0.274,
+     -0.182
+    ],
+    "significant": true
+   },
+   "similarity": {
+    "diff": -0.01881379453879453,
+    "ci": [
+     -0.022272568161005656,
+     -0.01510389454295704
+    ],
+    "significant": true
+   },
+   "radif": {
+    "diff": -0.00205761316872428,
+    "ci": [
+     -0.006224066390041493,
+     0.0
+    ],
+    "significant": false
+   },
+   "qafia": {
+    "diff": -0.004,
+    "ci": [
+     -0.016,
+     0.008
+    ],
+    "significant": false
+   },
+   "full_form": {
+    "diff": -0.226,
+    "ci": [
+     -0.272,
+     -0.18
+    ],
+    "significant": true
    }
   }
  }

@@ -1,0 +1,11 @@
+{
+ "system": "s3_gemma",
+ "source": "local",
+ "ppl_model": "facebook/xglm-564M",
+ "labse_model": "setu4993/LaBSE",
+ "couplets": 500,
+ "perplexity": 130.84485644550008,
+ "perplexity_median": 133.082380795547,
+ "labse": 0.387694696161896,
+ "unparsed": 0
+}

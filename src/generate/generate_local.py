@@ -4,6 +4,10 @@ Usage:
   python src/generate/generate_local.py --adapter models/qwen2.5-3b-lora-s2 --name s2_3b
   python src/eval/form_metrics.py s2_3b --file data/processed/generations/s2_3b_test.jsonl
   python src/eval/quality_metrics.py s2_3b
+  # S3-style reranking: 8 samples per prompt, then keep the best by the form checker
+  python src/generate/generate_local.py --adapter models/qwen2.5-3b-lora-s2 --name s2_3b --samples 8
+  python src/generate/rerank.py --source s2_3b --name test_n8 --out s3_3b \
+      --file data/processed/generations/s2_3b_test_n8.jsonl
 
 Sampling matches the Colab notebooks (temperature 0.8, top-p 0.95, 128 new tokens, seed 13,
 one sample per prompt), so the numbers compare directly with S2 on Qwen2.5-0.5B. The base model is
@@ -49,6 +53,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--limit", type=int, default=0, help="only the first N prompts (quick check)")
     parser.add_argument("--precision", choices=["4bit", "fp16"], default="4bit",
                         help="how the base model was loaded in training (train_lora.py --precision)")
+    parser.add_argument("--samples", type=int, default=1,
+                        help="samples per prompt; above 1 writes <name>_test_n<N>.jsonl for rerank.py")
     return parser.parse_args()
 
 
@@ -114,19 +120,23 @@ def main() -> None:
         rows = rows[:args.limit]
     model, tokenizer, mapping = load_model(args.adapter, args.precision)
     banned = banned_token_ids(tokenizer, mapping)
+    # Each prompt repeated, samples next to each other; with one sample this is the plain test set.
+    jobs = [(row, sample) for row in rows for sample in range(args.samples)]
 
     outputs, start = [], time.time()
-    for i in range(0, len(rows), BATCH_SIZE):
-        outputs += generate(model, tokenizer, mapping, [r["prompt"] for r in rows[i:i + BATCH_SIZE]], banned)
-        print(f"  {len(outputs)}/{len(rows)}")
+    for i in range(0, len(jobs), BATCH_SIZE):
+        prompts = [row["prompt"] for row, _ in jobs[i:i + BATCH_SIZE]]
+        outputs += generate(model, tokenizer, mapping, prompts, banned)
+        print(f"  {len(outputs)}/{len(jobs)}", flush=True)
     seconds = time.time() - start
 
     GENERATIONS_DIR.mkdir(parents=True, exist_ok=True)
-    out_path = GENERATIONS_DIR / f"{args.name}_test.jsonl"
+    suffix = "" if args.samples == 1 else f"_n{args.samples}"
+    out_path = GENERATIONS_DIR / f"{args.name}_test{suffix}.jsonl"
     with out_path.open("w", encoding="utf-8") as f:
-        for row, output in zip(rows, outputs):
+        for (row, sample), output in zip(jobs, outputs):
             record = {k: row[k] for k in KEEP} | {"system": args.name, "model": str(args.adapter),
-                                                  "sample": 0, "output": output}
+                                                  "sample": sample, "output": output}
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
     n = len(outputs)

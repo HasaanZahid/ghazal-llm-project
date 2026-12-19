@@ -1,0 +1,11 @@
+{
+ "system": "s3_gemma",
+ "source": "local",
+ "couplets": 500,
+ "distinct_2": 0.662057044079516,
+ "self_bleu": 0.2746183382218689,
+ "repetition": 0.092,
+ "unknown_words": 0.007033739971425431,
+ "copy_rate": 0.0,
+ "unparsed": 0
+}

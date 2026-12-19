@@ -37,6 +37,9 @@ LEARNING_RATE = 2e-4
 BATCH_SIZE = 16
 WARMUP_RATIO = 0.03
 LOGGING_STEPS = 10
+# On Windows the driver lends system RAM instead of raising out-of-memory, so PyTorch's cache would
+# grow past the card into slow shared memory. A cap makes it free its cache and stay on the GPU.
+GPU_MEMORY_FRACTION = 0.9
 
 
 def parse_args() -> argparse.Namespace:
@@ -45,6 +48,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--system", default="s2", help="formatted/<system>: s2, s1, s2_no_behr, s2_no_qafia")
     parser.add_argument("--base-model", default="Qwen/Qwen2.5-3B")
     parser.add_argument("--max-steps", type=int, default=-1, help="stop early (trial run); -1 = full epochs")
+    parser.add_argument("--learning-rate", type=float, default=LEARNING_RATE)
     parser.add_argument("--gradient-checkpointing", action="store_true", help="less memory, ~30%% slower")
     return parser.parse_args()
 
@@ -103,6 +107,7 @@ def main() -> None:
     """Train, save the adapter, and print timing and memory."""
     args = parse_args()
     set_seed(SEED)
+    torch.cuda.set_per_process_memory_fraction(GPU_MEMORY_FRACTION)
     special_tokens = json.loads((FORMATTED_DIR / "special_tokens.json").read_text(encoding="utf-8"))
     tokenizer = load_tokenizer(args.base_model, special_tokens)
     new_ids = tokenizer.convert_tokens_to_ids(special_tokens)
@@ -120,7 +125,7 @@ def main() -> None:
     trial = args.max_steps > 0
     training_args = TrainingArguments(
         output_dir=str(out_dir / "checkpoints"), num_train_epochs=EPOCHS, max_steps=args.max_steps,
-        learning_rate=LEARNING_RATE, per_device_train_batch_size=BATCH_SIZE,
+        learning_rate=args.learning_rate, per_device_train_batch_size=BATCH_SIZE,
         per_device_eval_batch_size=BATCH_SIZE, warmup_steps=int(WARMUP_RATIO * full_steps),
         lr_scheduler_type="cosine", fp16=True, eval_strategy="no" if trial else "epoch",
         save_strategy="no", logging_steps=LOGGING_STEPS, report_to="none", seed=SEED,
@@ -140,7 +145,8 @@ def main() -> None:
     per_step = seconds / steps_done
     print(f"\n{run_name(args.base_model, args.system)}  ({'trial' if trial else 'full run'})")
     print(f"  rows: train {len(train)}, val {len(val)}, truncated {truncated}")
-    print(f"  steps: {steps_done} of {full_steps} for {EPOCHS} epochs; {per_step:.2f} s/step")
+    print(f"  steps: {steps_done} of {full_steps} for {EPOCHS} epochs; {per_step:.2f} s/step; "
+          f"learning rate {args.learning_rate:g}")
     print(f"  train loss {result.training_loss:.3f}, val loss {val_loss:.3f}")
     print(f"  peak GPU memory {torch.cuda.max_memory_allocated() / 2**30:.1f} GiB "
           f"of {torch.cuda.get_device_properties(0).total_memory / 2**30:.1f}")

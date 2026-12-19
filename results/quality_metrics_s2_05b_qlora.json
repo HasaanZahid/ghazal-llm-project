@@ -1,0 +1,11 @@
+{
+ "system": "s2_05b_qlora",
+ "source": "local",
+ "couplets": 500,
+ "distinct_2": 0.6937751004016064,
+ "self_bleu": 0.2583245438385198,
+ "repetition": 0.074,
+ "unknown_words": 0.008697591436217662,
+ "copy_rate": 0.0,
+ "unparsed": 0
+}

@@ -10,6 +10,14 @@ def test_normalize_sound_unifies_spellings() -> None:
     """Doubled vowels become one long vowel, and a final short a is read as ā."""
     assert normalize_sound("aayā") == "āyā"
     assert normalize_sound("Nāla,") == "nālā"
+    assert normalize_sound("ghāv") == normalize_sound("ghāo")
+    assert normalize_sound("gāñv") == "gāoñ"
+
+
+def test_rhyme_ending_reads_wao_endings_as_one_sound() -> None:
+    """A real ghazal rhymes ḳhizāoñ with gāñv and chhāñv."""
+    words = [normalize_sound(w) for w in ["ḳhizāoñ", "gāñv", "ḳhudāoñ", "chitāoñ", "chhāñv"]]
+    assert rhyme_ending(words) == "āoñ"
 
 
 def test_rhyme_ending_finds_the_shared_sound() -> None:

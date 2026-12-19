@@ -16,6 +16,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from preprocess.extract_radif_qafia import extract, tokenize  # noqa: E402
 from scanner.lexicon import Transliterator, load_transliterator, word_key  # noqa: E402
 
 IN_PATH = Path("data/processed/ghazals_behr.jsonl")
@@ -30,7 +31,9 @@ RHYME_MIN_SHARE = 0.8
 SAME_SOUND = [("aa", "ā"), ("ii", "ī"), ("uu", "ū")]
 # A final ہ (nāla) rhymes with a final alif (jalā): both end in a spoken long a.
 FINAL_A = "a"
-KEEP_CHARS = set("abcdefghijklmnopqrstuvwxyzāīūñḍṛṭḳġẓṣḥ")
+# A final ؤ is transliterated two ways, which poets rhyme: jāo / ghāv, ḳhudāoñ / gāñv.
+SAME_FINAL_SOUND = [("āñv", "āoñ"), ("āv", "āo")]
+KEEP_CHARS =set("abcdefghijklmnopqrstuvwxyzāīūñḍṛṭḳġẓṣḥ")
 
 
 def normalize_sound(en: str) -> str:
@@ -40,6 +43,9 @@ def normalize_sound(en: str) -> str:
         text = text.replace(old, new)
     if text.endswith(FINAL_A) and not text.endswith("ā"):
         text = text[:-1] + "ā"
+    for old, new in SAME_FINAL_SOUND:
+        if text.endswith(old):
+            return text[: -len(old)] + new
     return text
 
 
@@ -47,6 +53,25 @@ def word_sound(transliterator: Transliterator, word: str) -> str | None:
     """Normalised transliteration of one Urdu word; None if the dictionary can't read it."""
     parts = transliterator.lookup(word_key(word))
     return normalize_sound("".join(parts)) if parts else None
+
+
+def en_qafias(ghazal: dict) -> list[str] | None:
+    """Qafia words as the dataset's transliteration reads them in context; None if it can't be aligned.
+
+    The dictionary gives a word its most common reading, which is wrong for a rhyme: in its ghazal
+    پن is pin (not pan), کھل is khil, and رو is rū. The radif is found again in the transliteration,
+    and trusted only if it has as many words as the Urdu radif.
+    """
+    shers_en = ghazal.get("shers_en")
+    if not shers_en or len(shers_en) != len(ghazal["shers_ur"]):
+        return None
+    second = [[w for w in (normalize_sound(t) for t in sher[1].split()) if w] for sher in shers_en]
+    if any(len(s) == 0 for s in second):
+        return None
+    radif, qafias = extract(second)
+    if len(radif) != len(tokenize(ghazal["radif"] or "")) or None in qafias:
+        return None
+    return qafias
 
 
 def vowel_endings(word: str) -> set[str]:
@@ -75,7 +100,11 @@ def main() -> None:
                 continue
             stats["ghazals"] += 1
             qafias = [q for q in (g["qafias"] or []) if q]
-            read = [word_sound(transliterator, q) for q in qafias]
+            read = en_qafias(g)
+            if read is not None:
+                stats["read_from_transliteration"] += 1
+            else:
+                read = [word_sound(transliterator, q) for q in qafias]
             known = [r for r in read if r]
             stats["qafia_words"] += len(qafias)
             stats["qafia_words_unread"] += len(qafias) - len(known)
@@ -96,6 +125,8 @@ def main() -> None:
     SAMPLE_PATH.write_text(json.dumps(sample, ensure_ascii=False, indent=1), encoding="utf-8")
     n = stats["ghazals"]
     print(f"behr-labelled ghazals: {n}")
+    print(f"  qafia words read from the transliteration: {stats['read_from_transliteration']} ghazals, "
+          f"the rest from the dictionary")
     print(f"  with a qafia sound:        {len(sounds)} ({len(sounds) / n:.1%})")
     print(f"  no shared vowel ending:    {stats['no_sound_no_shared_vowel']}")
     print(f"  fewer than 2 words read:   {stats['no_sound_too_few_words']}")

@@ -1,0 +1,11 @@
+{
+ "system": "s2_gemma",
+ "source": "local",
+ "couplets": 500,
+ "distinct_2": 0.669929376781068,
+ "self_bleu": 0.27071892816541565,
+ "repetition": 0.088,
+ "unknown_words": 0.007165692867379561,
+ "copy_rate": 0.0,
+ "unparsed": 0
+}

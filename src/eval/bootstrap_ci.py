@@ -21,11 +21,12 @@ RESAMPLES = 10_000
 SEED = 11
 CONFIDENCE = 0.95
 SYSTEMS = ["ref", "s0", "s1", "s2", "s3", "s2_no_behr", "s2_no_qafia",
-           "s2_3b", "s2_05b_qlora", "s2_05b_qlora_emb"]
+           "s2_3b", "s2_05b_qlora", "s2_05b_qlora_emb", "s2_gemma"]
 # (system, baseline): the comparisons the write-up makes.
 COMPARISONS = [("s2", "s1"), ("s3", "s2"), ("s2_no_behr", "s2"), ("s2_no_qafia", "s2"),
                ("s2_3b", "s2"), ("s2_05b_qlora", "s2"), ("s2_05b_qlora_emb", "s2"),
-               ("s2_05b_qlora_emb", "s2_05b_qlora"), ("s2_3b", "s2_05b_qlora")]
+               ("s2_05b_qlora_emb", "s2_05b_qlora"), ("s2_3b", "s2_05b_qlora"),
+               ("s2_gemma", "s2"), ("s2_gemma", "s2_05b_qlora_emb")]
 METRICS = ["meter_acc", "couplet_meter", "similarity", "radif", "qafia", "full_form"]
 
 

@@ -1,5 +1,5 @@
 """Reply parsing, radif/qafia checks and macro-F1 on a real couplet (Ghalib: دل ناداں تجھے ہوا کیا ہے)."""
-from eval.form_metrics import macro_f1, parse_couplet, predicted_behr, rhyme_match
+from eval.form_metrics import macro_f1, parse_couplet, predicted_behr, rhyme_slot, same_word
 
 M1 = "دلِ ناداں تجھے ہوا کیا ہے"
 M2 = "آخر اس درد کی دوا کیا ہے"
@@ -25,18 +25,23 @@ def test_parse_fails_on_one_line() -> None:
     assert parse_couplet(f"{M1} <sep> <end>") is None
 
 
-def test_rhyme_match_with_radif() -> None:
-    assert rhyme_match(M2, "ہے", "کیا") == (True, True)
-    assert rhyme_match(M2, "ہے", "دوا") == (True, False)      # wrong qafia
-    assert rhyme_match(M2, "تھا", "کیا") == (False, False)    # wrong radif
+def test_rhyme_slot_with_radif() -> None:
+    assert rhyme_slot(M2, "ہے") == (True, "کیا")
+    assert rhyme_slot(M2, "تھا") == (False, None)    # wrong radif: no qafia slot
 
 
-def test_rhyme_match_without_radif_checks_last_word() -> None:
-    assert rhyme_match(M2, "", "ہے") == (True, True)
+def test_rhyme_slot_without_radif_is_the_last_word() -> None:
+    assert rhyme_slot(M2, "") == (True, "ہے")
 
 
-def test_rhyme_match_ignores_arabic_letter_forms() -> None:
-    assert rhyme_match(M2.replace("ی", "ي"), "ہے", "کیا") == (True, True)
+def test_rhyme_slot_ignores_arabic_letter_forms() -> None:
+    assert rhyme_slot(M2.replace("ی", "ي"), "ہے") == (True, "کیا")
+
+
+def test_same_word_is_the_old_exact_check() -> None:
+    assert same_word("کیا", "کیا")
+    assert not same_word("دوا", "کیا")
+    assert not same_word(None, "کیا")
 
 
 def test_predicted_behr_prefers_requested() -> None:

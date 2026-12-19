@@ -7,8 +7,9 @@
   "couplet_meter": 0.14,
   "similarity": 0.9481655469530469,
   "radif": 0.9979423868312757,
-  "qafia": 0.988,
-  "full_form": 0.136,
+  "qafia": 0.982,
+  "qafia_word": 0.988,
+  "full_form": 0.14,
   "f1": 0.6121884260552254
  },
  "per_behr": {
@@ -19,7 +20,8 @@
    "couplet_meter": 0.04,
    "similarity": 0.9286666666666668,
    "radif": 1.0,
-   "qafia": 0.99,
+   "qafia": 0.97,
+   "qafia_word": 0.99,
    "full_form": 0.04,
    "f1": 0.4758364312267658
   },
@@ -31,6 +33,7 @@
    "similarity": 0.9290625,
    "radif": 0.989247311827957,
    "qafia": 0.99,
+   "qafia_word": 0.99,
    "full_form": 0.04,
    "f1": 0.4943820224719101
   },
@@ -41,8 +44,9 @@
    "couplet_meter": 0.26,
    "similarity": 0.9615454545454546,
    "radif": 1.0,
-   "qafia": 0.98,
-   "full_form": 0.24,
+   "qafia": 0.99,
+   "qafia_word": 0.98,
+   "full_form": 0.26,
    "f1": 0.7554179566563467
   },
   "M4": {
@@ -52,7 +56,8 @@
    "couplet_meter": 0.14,
    "similarity": 0.957441391941392,
    "radif": 1.0,
-   "qafia": 0.98,
+   "qafia": 0.97,
+   "qafia_word": 0.98,
    "full_form": 0.14,
    "f1": 0.6666666666666666
   },
@@ -63,7 +68,8 @@
    "couplet_meter": 0.22,
    "similarity": 0.9641117216117217,
    "radif": 1.0,
-   "qafia": 1.0,
+   "qafia": 0.99,
+   "qafia_word": 1.0,
    "full_form": 0.22,
    "f1": 0.6686390532544378
   }

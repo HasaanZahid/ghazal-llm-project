@@ -20,6 +20,13 @@ DATASET_PATH = Path("data/processed/ghazals_rq.jsonl")
 LEXICON_PATH = Path("data/processed/lexicon.json")
 MIN_PAIR_COUNT = 2         # an izafat pair must be seen this often before it is restored
 IZAFAT_PAIR_SHARE = 0.5    # ...and carry izafat in more than half of its uses
+MIN_READING_COUNT = 2      # a word's other reading must be seen this often (one sighting may be a slip)
+MIN_READING_SHARE = 0.02   # ...and in this share of its uses (تو read "zāhir" is a misalignment)
+
+
+def is_urdu_char(ch: str) -> bool:
+    """Arabic-script character: some transliterations leave a word in Urdu script."""
+    return "؀" <= ch <= "ۿ"
 
 INVISIBLE = {"\u200b", "\u200c", "\u200d", "\u200e", "\u200f", "\ufeff"}
 SAME_LETTER = str.maketrans({"ي": "ی", "ى": "ی", "ك": "ک", "ه": "ہ", "ۀ": "ۂ", "ة": "ہ",
@@ -82,8 +89,15 @@ def build_lexicon() -> dict:
     izafat_pairs = sorted(p for p, c in pairs.items()
                           if c[True] >= MIN_PAIR_COUNT and c[True] / sum(c.values()) > IZAFAT_PAIR_SHARE)
     words = {k: c.most_common(1)[0][0] for k, c in spellings.items() if k}
+    # Other readings seen often enough to be real (پن: pan and pin), for the qafia check only.
+    readings = {k: [en for en, n in c.most_common()
+                    if n >= MIN_READING_COUNT and n >= MIN_READING_SHARE * sum(c.values())
+                    and not any(is_urdu_char(ch) for ch in en)]
+                for k, c in spellings.items() if k}
+    readings = {k: r for k, r in readings.items() if len(r) > 1}
     stats["words"], stats["izafat_pairs"] = len(words), len(izafat_pairs)
-    return {"words": words, "izafat_pairs": izafat_pairs, "stats": dict(stats)}
+    stats["words_with_other_readings"] = len(readings)
+    return {"words": words, "readings": readings, "izafat_pairs": izafat_pairs, "stats": dict(stats)}
 
 
 class Transliterator:
@@ -92,7 +106,15 @@ class Transliterator:
     def __init__(self, lexicon: dict):
         """Index the dictionary and the izafat pairs."""
         self.words = lexicon["words"]
+        self.readings = lexicon.get("readings", {})
         self.izafat_pairs = set(lexicon["izafat_pairs"])
+
+    def all_readings(self, key: str) -> list[str]:
+        """Every reading of a word seen in the data, most common first; [] if unknown."""
+        if key in self.readings:
+            return self.readings[key]
+        parts = self.lookup(key)
+        return ["".join(parts)] if parts else []
 
     def lookup(self, key: str) -> list[str] | None:
         """Transliteration of a word as one or more parts; None if no fallback finds it."""

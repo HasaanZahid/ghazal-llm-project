@@ -7,7 +7,8 @@
   "couplet_meter": 0.368,
   "similarity": 0.9669793414918415,
   "radif": 1.0,
-  "qafia": 0.992,
+  "qafia": 0.986,
+  "qafia_word": 0.992,
   "full_form": 0.362,
   "f1": 0.7549922644114968
  },
@@ -19,7 +20,8 @@
    "couplet_meter": 0.07,
    "similarity": 0.95,
    "radif": 1.0,
-   "qafia": 1.0,
+   "qafia": 0.98,
+   "qafia_word": 1.0,
    "full_form": 0.07,
    "f1": 0.6394557823129252
   },
@@ -31,6 +33,7 @@
    "similarity": 0.9359375,
    "radif": 1.0,
    "qafia": 0.99,
+   "qafia_word": 0.99,
    "full_form": 0.05,
    "f1": 0.6013986013986014
   },
@@ -41,7 +44,8 @@
    "couplet_meter": 0.64,
    "similarity": 0.9828181818181818,
    "radif": 1.0,
-   "qafia": 1.0,
+   "qafia": 0.99,
+   "qafia_word": 1.0,
    "full_form": 0.64,
    "f1": 0.8980716253443526
   },
@@ -53,6 +57,7 @@
    "similarity": 0.9804010989010989,
    "radif": 1.0,
    "qafia": 0.98,
+   "qafia_word": 0.98,
    "full_form": 0.45,
    "f1": 0.8146067415730337
   },
@@ -64,6 +69,7 @@
    "similarity": 0.9857399267399267,
    "radif": 1.0,
    "qafia": 0.99,
+   "qafia_word": 0.99,
    "full_form": 0.6,
    "f1": 0.8214285714285714
   }

@@ -11,7 +11,10 @@ Definitions (a couplet whose reply can't be split into two misras fails every ch
   macro-F1         over M1–M5, per misra: predicted behr = the requested one if it fits,
                    else the first target it fits, else none
   radif match      misra 2 ends with the radif (couplets that have one)
-  qafia match      the word just before the radif (or the last word) is the requested qafia
+  qafia match      the word just before the radif (or the last word) rhymes: some reading of it
+                   ends in the ghazal's qafia sound, and it isn't one of the prompt's example
+                   words (eval/qafia_match.py). Couplets whose ghazal has no sound are left out.
+  qafia word       the old check, kept for comparison: that word is the original couplet's word
   full form        both misras in meter, radif and qafia match
 Per-couplet rows (with text) go to data/processed/generations/; numbers only to results/.
 """
@@ -25,6 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from config import RUKN_WEIGHTS, TARGET_METERS  # noqa: E402
+from eval.qafia_match import load_qafia_targets, qafia_ok  # noqa: E402
 from preprocess.extract_radif_qafia import tokenize  # noqa: E402
 from scanner.gold_verdicts import metric_groups  # noqa: E402
 from scanner.lexicon import Transliterator, load_transliterator  # noqa: E402
@@ -88,14 +92,20 @@ def words(text: str) -> list[str]:
     return tokenize(text.translate(SAME_LETTER))
 
 
-def rhyme_match(misra_2: str, radif: str, qafia: str) -> tuple[bool, bool]:
-    """(radif match, qafia match) for the second misra."""
-    tokens, radif_words, qafia_words = words(misra_2), words(radif), words(qafia)
+def rhyme_slot(misra_2: str, radif: str) -> tuple[bool, str | None]:
+    """(radif match, the qafia word just before the radif) for the second misra."""
+    tokens, radif_words = words(misra_2), words(radif)
     n = len(radif_words)
     radif_ok = tokens[len(tokens) - n:] == radif_words
-    if not (radif_ok and qafia_words and len(tokens) > n):
-        return radif_ok, False
-    return radif_ok, tokens[len(tokens) - n - 1] == qafia_words[-1]
+    if not (radif_ok and len(tokens) > n):
+        return radif_ok, None
+    return radif_ok, tokens[len(tokens) - n - 1]
+
+
+def same_word(word: str | None, qafia: str) -> bool:
+    """The old qafia check: the qafia slot holds exactly the original couplet's word."""
+    qafia_words = words(qafia)
+    return word is not None and bool(qafia_words) and word == qafia_words[-1]
 
 
 def predicted_behr(fits: set[str], requested: str) -> str:
@@ -131,6 +141,7 @@ class MisraScorer:
         self.target_ids = {t: g.id for t, g in target_groups(list(self.matcher.groups.values())).items()}
         self.translit: Transliterator = load_transliterator()
         self.nigar = NigarScanner(self.matcher)
+        self.qafia_targets = load_qafia_targets()
 
     def fits(self, misra: str) -> set[str]:
         """Target behrs the metric accepts for the misra."""
@@ -156,18 +167,23 @@ def score_row(row: dict, scorer: MisraScorer) -> dict:
     result = {k: row[k] for k in ("ghazal_id", "sher", "behr", "radif", "qafia")}
     couplet = parse_couplet(row["output"])
     result["parsed"] = couplet is not None
+    target = scorer.qafia_targets[(row["ghazal_id"], row["sher"])]
     if couplet is None:
         return result | {"misras": None, "in_meter": [False, False], "similarity": [0.0, 0.0],
-                         "predicted": [NONE, NONE], "radif_ok": False, "qafia_ok": False,
+                         "predicted": [NONE, NONE], "radif_ok": False,
+                         "qafia_ok": qafia_ok(None, target, scorer.translit), "qafia_word_ok": False,
                          "full_form": False}
     fits = [scorer.fits(m) for m in couplet]
     in_meter = [behr in f for f in fits]
     similarity = [1.0 if ok else scorer.similarity(m, behr) for m, ok in zip(couplet, in_meter)]
-    radif_ok, qafia_ok = rhyme_match(couplet[1], row["radif"], row["qafia"])
+    radif_ok, word = rhyme_slot(couplet[1], row["radif"])
+    rhyme_ok = qafia_ok(word, target, scorer.translit)
     return result | {"misras": list(couplet), "in_meter": in_meter, "similarity": similarity,
                      "predicted": [predicted_behr(f, behr) for f in fits],
-                     "radif_ok": radif_ok, "qafia_ok": qafia_ok,
-                     "full_form": all(in_meter) and radif_ok and qafia_ok}
+                     "radif_ok": radif_ok, "qafia_slot": word, "qafia_ok": rhyme_ok,
+                     "qafia_word_ok": same_word(word, row["qafia"]),
+                     # A ghazal with no qafia sound (none in the test set) is judged on meter and radif.
+                     "full_form": all(in_meter) and radif_ok and rhyme_ok is not False}
 
 
 def misra_labels(rows: list[dict]) -> tuple[list[str], list[str]]:
@@ -181,6 +197,7 @@ def summarize(rows: list[dict]) -> dict:
     in_meter = [ok for r in rows for ok in r["in_meter"]]
     similarity = [sim for r in rows for sim in r["similarity"]]
     with_radif = [r for r in rows if r["radif"]]
+    with_sound = [r for r in rows if r["qafia_ok"] is not None]
     return {
         "couplets": len(rows),
         "parsed": sum(r["parsed"] for r in rows) / len(rows),
@@ -188,7 +205,8 @@ def summarize(rows: list[dict]) -> dict:
         "couplet_meter": sum(all(r["in_meter"]) for r in rows) / len(rows),
         "similarity": sum(similarity) / len(similarity),
         "radif": (sum(r["radif_ok"] for r in with_radif) / len(with_radif)) if with_radif else None,
-        "qafia": sum(r["qafia_ok"] for r in rows) / len(rows),
+        "qafia": (sum(r["qafia_ok"] for r in with_sound) / len(with_sound)) if with_sound else None,
+        "qafia_word": sum(r["qafia_word_ok"] for r in rows) / len(rows),
         "full_form": sum(r["full_form"] for r in rows) / len(rows),
     }
 

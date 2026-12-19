@@ -42,7 +42,8 @@ def couplet_values(row: dict) -> dict[str, float]:
         "couplet_meter": float(all(row["in_meter"])),
         "similarity": float(np.mean(row["similarity"])),
         "radif": float(row["radif_ok"]) if row["radif"] else float("nan"),
-        "qafia": float(row["qafia_ok"]),
+        # No qafia sound for the ghazal: left out, as in form_metrics.
+        "qafia": float("nan") if row["qafia_ok"] is None else float(row["qafia_ok"]),
         "full_form": float(row["full_form"]),
     }
 
